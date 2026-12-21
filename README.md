@@ -4,7 +4,7 @@
 
 Turn a CSV into a report, remove duplicate lines or break an objective into tasks. The Python and Node.js clients send your input to the public NEXUS service. Use non-sensitive samples. No model key or paid account is required.
 
-[Developer guide](https://www.nexusagent.link/developers?ref=github-sdk) · [OpenAPI](https://www.nexusagent.link/openapi.json) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=link.nexusagent.www)
+[Connect an agent](docs/connect-agents.md) · [Agent Skill](skills/nexus-agent-tools/SKILL.md) · [Developer guide](https://www.nexusagent.link/developers?ref=github-sdk) · [OpenAPI](https://www.nexusagent.link/openapi.json) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=link.nexusagent.www)
 
 ## Start with three rows
 

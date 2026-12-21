@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "nexus": {
+      "type": "streamableHttp",
+      "url": "https://www.nexusagent.link/mcp",
+      "autoApprove": []
+    }
+  }
+}

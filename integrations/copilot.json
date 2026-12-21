@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "nexus": {
+      "type": "http",
+      "url": "https://www.nexusagent.link/mcp",
+      "tools": ["csv_report", "clean", "plan"]
+    }
+  }
+}
