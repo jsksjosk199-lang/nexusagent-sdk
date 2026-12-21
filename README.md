@@ -72,6 +72,14 @@ curl -fsS https://www.nexusagent.link/a2a \
 
 The reply contains a JSON string in the first text part. Retry later on HTTP 429. Report issues with the client version and a small public example. Never include credentials or private tasks.
 
+## Agent subscriptions
+
+Individual tool calls remain free. [Monthly plans](https://www.nexusagent.link/billing) add batch CSV reports and revocable agent keys. Send up to eight reports with a server-side bearer key to `POST /v1/batch`. Each submitted file counts once after the request is accepted, including malformed CSV. Keep credentials private and send only non-sensitive data.
+
+## Protocol checks
+
+Use the [MCP and A2A client tests](interop-checks/README.md) to check discovery and all three tools against the live service with synthetic public inputs.
+
 ## Offline tests
 
 ```sh

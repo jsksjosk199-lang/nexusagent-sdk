@@ -1,0 +1,9 @@
+{
+  "name": "nexus-interop-checks",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@a2a-js/sdk": "1.3.0",
+    "@modelcontextprotocol/sdk": "1.32.3"
+  }
+}
