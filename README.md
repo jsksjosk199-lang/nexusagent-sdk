@@ -6,6 +6,8 @@ Turn a CSV into a report, remove duplicate lines or break an objective into task
 
 [Connect an agent](docs/connect-agents.md) · [Agent Skill](skills/nexus-agent-tools/SKILL.md) · [Developer guide](https://www.nexusagent.link/developers?ref=github-sdk) · [OpenAPI](https://www.nexusagent.link/openapi.json) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=link.nexusagent.www)
 
+[Try three sample reports](https://www.nexusagent.link/batch?ref=github-sdk) · [Request a custom $199 integration](https://www.nexusagent.link/setup?ref=github-sdk)
+
 ## Start with three rows
 
 ```sh
@@ -72,9 +74,20 @@ curl -fsS https://www.nexusagent.link/a2a \
 
 The reply contains a JSON string in the first text part. Retry later on HTTP 429. Report issues with the client version and a small public example. Never include credentials or private tasks.
 
+## Agno with native MCP tools
+
+[Run a CSV check directly with Agno](examples/agno_csv.py). This example limits tool discovery to `csv_report`, calls it without an LLM and checks the expected total and duplicate count. Use a fresh Python 3.12 environment to keep the MCP 2.x dependencies separate from older clients.
+
+```sh
+python -m pip install "agno[mcp]==3.3.5" "fastmcp==4.2.10" "mcp==2.4.0"
+python examples/agno_csv.py
+```
+
 ## Agent subscriptions
 
 Individual tool calls remain free. [Monthly plans](https://www.nexusagent.link/billing) add batch CSV reports and revocable agent keys. Send up to eight reports with a server-side bearer key to `POST /v1/batch`. Each submitted file counts once after the request is accepted, including malformed CSV. Keep credentials private and send only non-sensitive data.
+
+[Try the batch demo](https://www.nexusagent.link/batch?ref=github-sdk) with three sample files. For a single custom workflow, [request a scope review](https://www.nexusagent.link/setup?ref=github-sdk). Setup costs $199 USD once if agreed and includes one integration, an example test and handoff instructions. Leave private information out of public issues.
 
 ## Protocol checks
 
