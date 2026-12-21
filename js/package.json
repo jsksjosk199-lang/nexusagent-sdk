@@ -1,0 +1,1 @@
+{"name":"nexusagent-link","version":"0.1.0","description":"NEXUS public task planner and text tools","license":"MIT","type":"module","main":"index.js","engines":{"node":">=18"},"homepage":"https://www.nexusagent.link/developers","files":["index.js","LICENSE","README.md"]}
