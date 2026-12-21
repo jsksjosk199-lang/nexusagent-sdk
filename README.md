@@ -83,6 +83,10 @@ python -m pip install "agno[mcp]==3.3.5" "fastmcp==4.2.10" "mcp==2.4.0"
 python examples/agno_csv.py
 ```
 
+## Local inventory lookup
+
+[Run the inventory MCP example](examples/inventory) with a synthetic store and no model or credentials. A single read-only tool distinguishes zero stock, an unknown product, duplicate SKUs and untracked inventory. Includes a local client, tests and an optional Shopify adapter tested with mocked responses.
+
 ## Agent subscriptions
 
 Individual tool calls remain free. [Monthly plans](https://www.nexusagent.link/billing) add batch CSV reports and revocable agent keys. Send up to eight reports with a server-side bearer key to `POST /v1/batch`. Each submitted file counts once after the request is accepted, including malformed CSV. Keep credentials private and send only non-sensitive data.
