@@ -1,0 +1,44 @@
+name: Request a NEXUS integration
+description: Ask whether a single workflow fits the $199 USD one-time setup. No payment or commitment here.
+title: "[Setup] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This request is public.** Please describe the goal in general terms. Never include private business information, real customer records, contact details, credentials, invoices or payment references. Use invented values in examples.
+        The NEXUS maintainer will review fit before any agreement. No purchase is made by opening an issue. If you need help using the free tools, open a regular issue instead.
+  - type: dropdown
+    id: stack
+    attributes:
+      label: Where should this run?
+      options:
+        - Python
+        - Node.js
+        - MCP client
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What should the workflow produce?
+      placeholder: "Every week I get one CSV per store. I need a JSON report that flags duplicate rows and checks the sales total for each store."
+    validations:
+      required: true
+  - type: input
+    id: volume
+    attributes:
+      label: Typical input size and frequency
+      placeholder: "For example, 4 files of 3 KB each, once per week"
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: What would count as success?
+      placeholder: "A sample sale of 5, repeated with the same ID, and another sale of 10 should yield 15 with one duplicate flagged."
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before submitting
+      options:
+        - label: I understand this issue is public and I have removed all private information.
+          required: true
