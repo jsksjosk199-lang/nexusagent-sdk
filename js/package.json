@@ -1,1 +1,16 @@
-{"name":"nexusagent-link","version":"0.1.0","description":"NEXUS public task planner and text tools","license":"MIT","type":"module","main":"index.js","engines":{"node":">=18"},"homepage":"https://www.nexusagent.link/developers","files":["index.js","LICENSE","README.md"]}
+{
+  "name": "nexusagent-link",
+  "version": "0.2.0",
+  "description": "Run NEXUS CSV reports, clean text and plan work from Node.js.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "engines": { "node": ">=18" },
+  "homepage": "https://www.nexusagent.link/developers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zorsimovic/nexusagent-sdk.git",
+    "directory": "js"
+  },
+  "files": ["index.js", "LICENSE", "README.md"]
+}

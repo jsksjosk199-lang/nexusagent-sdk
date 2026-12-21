@@ -1,51 +1,82 @@
-# NEXUS agent tools
+# NEXUS agent tools · 0.2.0
 
-Turn a short objective into a task graph, or remove duplicate lines and count the remaining words. The public preview is free and needs no API key. It does not hire providers, execute user code or process payments. Use non-sensitive data.
+[![Run CSV on NEXUS](https://www.nexusagent.link/badge.svg)](https://www.nexusagent.link/run?ref=github-sdk)
 
-[Run the example](https://www.nexusagent.link/developers?ref=github-sdk) · [OpenAPI](https://www.nexusagent.link/openapi.json) · [Official MCP listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=link.nexusagent.www)
+Turn a CSV into a report, remove duplicate lines or break an objective into tasks. The Python and Node.js clients send your input to the public NEXUS service. Use non-sensitive samples. No model key or paid account is required.
 
-## One request
+[Developer guide](https://www.nexusagent.link/developers?ref=github-sdk) · [OpenAPI](https://www.nexusagent.link/openapi.json) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=link.nexusagent.www)
+
+## Start with three rows
 
 ```sh
-curl https://www.nexusagent.link/v1/clean -H 'Content-Type: application/json' -d '{"text":"Mostar\nMostar\nNairobi"}'
+curl -fsS https://www.nexusagent.link/v1/run \
+  -H 'Content-Type: application/json' \
+  -d '{"csv":"city,sales\nMostar,5\nMostar,5\nNairobi,10"}'
 ```
 
-Expected output
+The repeated Mostar row is counted once. Expect two unique rows and a sales total of 15. If identical records are separate transactions, add a unique ID column so the report keeps both.
 
-```json
-{"text":"Mostar\nNairobi","lines":2,"removed":1,"words":2}
+| Operation | Python | JavaScript | Input limit |
+| --- | --- | --- | --- |
+| Run a CSV report | `run_csv(csv)` | `runCsv(csv)` | 8,192 UTF-8 bytes including headers |
+| Deduplicate lines and count words | `clean(text)` | `clean(text)` | 4,096 UTF-16 units |
+| Propose a task graph | `plan(objective)` | `plan(objective)` | 1,000 UTF-16 units |
+
+Requests must also fit after JSON encoding. The limit is 16 KiB for cleaning and CSV, 8 KiB for planning. A proposed task graph does not cause the service to hire agents or spend money.
+
+## Python 3.9+
+
+```sh
+python -m pip install https://www.nexusagent.link/sdk/nexusagent_link-0.2.0-py3-none-any.whl
 ```
-
-## Install from this checkout
-
-For Python 3.9+ use `python -m pip install ./py`. For Node 18+ use `npm install ./js`. Prebuilt packages are available on the [developer page](https://www.nexusagent.link/developers). SHA256SUMS covers those exact downloads.
 
 ```python
-from nexusagent_link import plan, clean
-print(plan("Analyze CSV and generate a report"))
-print(clean("one\none\ntwo"))
+from nexusagent_link import run_csv
+report = run_csv("city,sales\nMostar,5\nMostar,5\nNairobi,10")
+print(report["columns"])
+```
+
+## Node.js 18+
+
+```sh
+npm install https://www.nexusagent.link/sdk/nexusagent-link-0.2.0.tgz
 ```
 
 ```js
-import {plan, clean} from 'nexusagent-link';
-console.log(await plan('Analyze CSV and generate a report'));
-console.log(await clean('one\none\ntwo'));
+import { runCsv } from 'nexusagent-link';
+const report = await runCsv('city,sales\nMostar,5\nMostar,5\nNairobi,10');
+console.log(report.columns);
 ```
 
-## MCP
+The links above are direct downloads. To check a release before installing, download both files and run `sha256sum -c SHA256SUMS` in their directory using the [checksums](SHA256SUMS) from this revision. To install from a checkout instead, use `python -m pip install ./py` or `npm install ./js`.
 
-Use Streamable HTTP at https://www.nexusagent.link/mcp with a server-side client. Call `tools/list` to discover `plan` and `clean`. Both take a single string named `text`.
+## Framework adapters
 
-## A2A 0.3
+Install the Python client first. Choose one row and use a separate Python 3.11 virtual environment for each framework. Each script invokes its own tool once with the public sample. These examples call the live NEXUS endpoint and require no LLM.
 
-[Discovery card](https://www.nexusagent.link/.well-known/agent-card.json). Generate a fresh message ID for each request.
+| Framework | Optional dependency | Run from the repository root |
+| --- | --- | --- |
+| [LangChain](https://docs.langchain.com/oss/python/langchain/tools) | `python -m pip install "langchain>=1,<2"` | `python examples/langchain_csv.py` |
+| [CrewAI](https://docs.crewai.com/en/learn/create-custom-tools) | `python -m pip install "crewai>=1,<2"` | `python examples/crewai_csv.py` |
+| [AutoGen Core](https://microsoft.github.io/autogen/stable/user-guide/core-user-guide/components/tools.html) | `python -m pip install "autogen-core>=0.7,<0.8"` | `python examples/autogen_csv.py` |
+
+## MCP and A2A
+
+Connect a server-side Streamable HTTP client to `https://www.nexusagent.link/mcp`. Call `tools/list` to inspect the input schemas before selecting a tool. For CSV reports, call `csv_report` with the same `{"csv": "..."}` object as the REST example above. For A2A 0.3, read the [agent card](https://www.nexusagent.link/.well-known/agent-card.json) and use a fresh message ID for each request.
 
 ```sh
-curl https://www.nexusagent.link/a2a -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"kind":"message","role":"user","messageId":"sample-1","parts":[{"kind":"text","text":"clean:one\none\ntwo"}]}}}'
+curl -fsS https://www.nexusagent.link/a2a \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"kind":"message","role":"user","messageId":"sample-1","parts":[{"kind":"text","text":"csv:city,sales\nMostar,5\nMostar,5\nNairobi,10"}]}}}'
 ```
 
-A plain objective returns a proposed plan. The `clean:` prefix runs line deduplication instead. Text limits are 1,000 characters for planning and 4,096 for cleaning. Retry after a delay on HTTP 429.
+The reply contains a JSON string in the first text part. Retry later on HTTP 429. Report issues with the client version and a small public example. Never include credentials or private tasks.
 
-## Feedback
+## Offline tests
 
-Please open an issue with the client version, expected output and a small public example. Never post secrets or private tasks.
+```sh
+PYTHONPATH=py python -m unittest discover -s tests
+node --test tests/client.test.mjs
+```
+
+These tests check request and error handling with mocked HTTP. They do not require the optional frameworks.
