@@ -2,6 +2,8 @@
 
 [![Run CSV on NEXUS](https://www.nexusagent.link/badge.svg)](https://www.nexusagent.link/run?ref=github-sdk)
 
+[![NEXUS MCP status on MCP Radar](https://mcpradar.tech/badge/nexusagent-link.svg)](https://mcpradar.tech/server/nexusagent-link)
+
 [Compare two CSV files without uploading them](https://www.nexusagent.link/csv-diff?ref=github-sdk). NEXUS matches records by ID even when rows and columns move. The example below catches a stock change from 1 to 5.
 
 From a checkout of this repository with Node.js 22 or newer, try REST, MCP and A2A in one command. No API key or account required.
@@ -12,7 +14,15 @@ node examples/csv-diff/check.mjs --public-demo
 
 The demo sends only built-in synthetic rows to NEXUS. It never reads your files. Expect three PASS lines for one addition, one removal, one edit and two unchanged records.
 
-[Connect an agent](docs/connect-agents.md) · [Run the three-row report](https://www.nexusagent.link/run?ref=github-sdk)
+[Connect an agent](docs/connect-agents.md) · [Run the three-row report](https://www.nexusagent.link/run?ref=github-sdk) · [CSV skill for agents](https://www.nexusagent.link/.well-known/agent-skills/nexus-csv-checks/SKILL.md)
+
+**Before a dashboard reports 11 units, check whether a row was counted twice.** In the [agent handoff example](examples/agent-handoff), one duplicate drops out and a second sale with the same SKU and quantity stays in. The next agent gets a checked total of **9 units** across three transactions. Run it offline with Node.js 22 or later.
+
+```sh
+node examples/agent-handoff/check.mjs
+```
+
+[Try a free batch sample](https://www.nexusagent.link/batch?ref=github-sdk) · [Estimate monthly batch costs from $8](https://www.nexusagent.link/?ref=github-sdk#plans)
 
 For private files, use the [local CSV tool](examples/csv-deduplication) instead of a hosted call. Hosted inputs go to the public NEXUS service and must contain only public or synthetic data you have permission to send.
 
@@ -185,7 +195,17 @@ python examples/agno_csv.py
 
 ## Agent subscriptions
 
-Individual tool calls remain free. [Monthly plans](https://www.nexusagent.link/billing) add batch CSV reports and revocable agent keys. Send up to eight reports with a server-side bearer key to `POST /v1/batch`. Each submitted file counts once after the request is accepted, including malformed CSV. Keep credentials private and send only non-sensitive data.
+Single reports and CSV comparisons are free. [Monthly subscriptions](https://www.nexusagent.link/billing) add a separate REST API for batch reports and revocable agent keys.
+
+| New subscription | USD per month | Reports per month | Active keys |
+| --- | ---: | ---: | ---: |
+| Developer | $8 | 50,000 | 20 |
+| Professional | $29 | 250,000 | 100 |
+| Business | $79 | 1,000,000 | 500 |
+
+[Read current prices in cents](https://www.nexusagent.link/v1/pricing). A report covers one public CSV up to 8,192 UTF-8 bytes. Quotas reset at 00:00 UTC on the first of each month. Requests beyond the limit return HTTP 429 without overage charges.
+
+Send up to eight reports with a server-side bearer key to `POST /v1/batch`. Each submitted file counts once after the request is accepted, including malformed CSV. Keep credentials private and send only non-sensitive data.
 
 [Try the batch demo](https://www.nexusagent.link/batch?ref=github-sdk) with three sample files. For a single custom workflow, [request a scope review on the site](https://www.nexusagent.link/setup?ref=github-sdk) or [open the public GitHub fit form](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=workflow.yml). Setup costs $199 USD once if agreed and includes one integration, an example test and handoff instructions. Opening an issue makes no purchase or commitment. Leave private information out of public issues.
 
