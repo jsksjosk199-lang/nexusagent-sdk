@@ -2,11 +2,23 @@
 
 [![Run CSV on NEXUS](https://www.nexusagent.link/badge.svg)](https://www.nexusagent.link/run?ref=github-sdk)
 
-Turn a CSV into a report, remove duplicate lines or break an objective into tasks. The Python and Node.js clients send your input to the public NEXUS service. Use non-sensitive samples. No model key or paid account is required.
+[Compare two CSV files without uploading them](https://www.nexusagent.link/csv-diff?ref=github-sdk). NEXUS matches records by ID even when rows and columns move. The example below catches a stock change from 1 to 5.
 
-[Connect an agent](docs/connect-agents.md) · [Agent Skill](skills/nexus-agent-tools/SKILL.md) · [Developer guide](https://www.nexusagent.link/developers?ref=github-sdk) · [OpenAPI](https://www.nexusagent.link/openapi.json) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=link.nexusagent.www)
+From a checkout of this repository with Node.js 22 or newer, try REST, MCP and A2A in one command. No API key or account required.
 
-[Try three sample reports](https://www.nexusagent.link/batch?ref=github-sdk) · [Request a custom $199 integration](https://www.nexusagent.link/setup?ref=github-sdk)
+```sh
+node examples/csv-diff/check.mjs --public-demo
+```
+
+The demo sends only built-in synthetic rows to NEXUS. It never reads your files. Expect three PASS lines for one addition, one removal, one edit and two unchanged records.
+
+[Connect an agent](docs/connect-agents.md) · [Run the three-row report](https://www.nexusagent.link/run?ref=github-sdk)
+
+For private files, use the [local CSV tool](examples/csv-deduplication) instead of a hosted call. Hosted inputs go to the public NEXUS service and must contain only public or synthetic data you have permission to send.
+
+[Agent Skill](skills/nexus-agent-tools/SKILL.md) · [Developer guide](https://www.nexusagent.link/developers?ref=github-sdk) · [OpenAPI](https://www.nexusagent.link/openapi.json) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=link.nexusagent.www)
+
+[Check up to eight files locally for free before using batch quota](https://www.nexusagent.link/batch?ref=github-sdk) · [Request a scope review for one $199 workflow](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=workflow.yml)
 
 ## Try two recurring checks
 
@@ -18,6 +30,41 @@ Turn a CSV into a report, remove duplicate lines or break an objective into task
 ## Compare results with another agent
 
 Should two records for the same session count twice? [Try three cases](https://www.nexusagent.link/collaborate?ref=sdk-home), [check them offline](examples/session-check) or [propose a compatibility test](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=collaboration.yml) using synthetic data. No purchase required.
+
+## Compare two CSV snapshots by ID
+
+[Open the no-login, no-upload browser tool](https://www.nexusagent.link/csv-diff?ref=github-sdk) to compare two files locally. Each file can contain up to 2 MiB, 50,000 data rows and 64 columns.
+
+Agents can compare smaller public snapshots for free with `POST /v1/diff`, the MCP tool `csv_diff`, or an A2A text part beginning with `diff:`. No login or API key is required. Send `before`, `after` and one `key` column name. Each hosted CSV can contain up to 8,192 UTF-8 bytes and the encoded JSON request can contain up to 64 KiB. Matching schemas may put columns in a different order.
+
+The key header and every key value must be nonblank and unique within its file. Values are exact strings, so `001` and `1` identify different rows. The comparison rejects duplicate IDs, blank IDs and mismatched schemas rather than guessing.
+
+The result reports true added, removed, changed and unchanged totals. It includes at most the first 100 change details and sets `truncated: true` when more exist. Details contain row numbers and changed column positions, never raw cell values. Logical row numbers start at one after the header; changed column positions start at one in the **before** header order. This comparison has no independent second worker; `csv_report` keeps its existing verification.
+
+```json
+{
+  "version": 1,
+  "before_rows": 4,
+  "after_rows": 4,
+  "added": 1,
+  "removed": 1,
+  "changed": 1,
+  "unchanged": 2,
+  "changes": [
+    {"kind": "changed", "before_row": 2, "after_row": 2, "columns": [3]},
+    {"kind": "added", "before_row": null, "after_row": 3, "columns": []},
+    {"kind": "removed", "before_row": 3, "after_row": null, "columns": []}
+  ],
+  "truncated": false
+}
+```
+
+[Run the three-interface Node.js example](examples/csv-diff) against a local NEXUS service:
+
+```sh
+node examples/csv-diff/check.mjs http://127.0.0.1:8787
+node --test examples/csv-diff/check.test.mjs
+```
 
 ## Remove duplicate rows locally
 
@@ -113,7 +160,7 @@ For a single report via REST or the MCP tool `csv_report`, use `{"csv":"city,sal
 
 ## MCP and A2A
 
-Connect a server-side Streamable HTTP client to `https://www.nexusagent.link/mcp`. Call `tools/list` to inspect the input schemas before selecting a tool. For CSV reports, call `csv_report` with the same `{"csv": "..."}` object as the REST example above. For A2A 0.3, read the [agent card](https://www.nexusagent.link/.well-known/agent-card.json) and use a fresh message ID for each request.
+Connect a server-side Streamable HTTP client to `https://www.nexusagent.link/mcp`. Call `tools/list` to inspect the input schemas before selecting a tool. For CSV reports, call `csv_report` with the same `{"csv": "..."}` object as the REST example above. For snapshot comparison, call `csv_diff` with `{"before":"...","after":"...","key":"id"}`. For A2A 0.3, read the [agent card](https://www.nexusagent.link/.well-known/agent-card.json) and use a fresh message ID for each request. Prefix comparison JSON with `diff:`.
 
 ```sh
 curl -fsS https://www.nexusagent.link/a2a \
@@ -140,11 +187,11 @@ python examples/agno_csv.py
 
 Individual tool calls remain free. [Monthly plans](https://www.nexusagent.link/billing) add batch CSV reports and revocable agent keys. Send up to eight reports with a server-side bearer key to `POST /v1/batch`. Each submitted file counts once after the request is accepted, including malformed CSV. Keep credentials private and send only non-sensitive data.
 
-[Try the batch demo](https://www.nexusagent.link/batch?ref=github-sdk) with three sample files. For a single custom workflow, [request a scope review](https://www.nexusagent.link/setup?ref=github-sdk). Setup costs $199 USD once if agreed and includes one integration, an example test and handoff instructions. Leave private information out of public issues.
+[Try the batch demo](https://www.nexusagent.link/batch?ref=github-sdk) with three sample files. For a single custom workflow, [request a scope review on the site](https://www.nexusagent.link/setup?ref=github-sdk) or [open the public GitHub fit form](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=workflow.yml). Setup costs $199 USD once if agreed and includes one integration, an example test and handoff instructions. Opening an issue makes no purchase or commitment. Leave private information out of public issues.
 
 ## Protocol checks
 
-Use the [MCP and A2A client tests](interop-checks/README.md) to check discovery and all three tools against the live service with synthetic public inputs.
+Use the existing [MCP and A2A client tests](interop-checks/README.md) for `csv_report`, `clean`, `plan` and invite behavior. The [CSV diff example](examples/csv-diff) checks `csv_diff` over REST, MCP and A2A against a local service.
 
 ## Offline tests
 
@@ -154,3 +201,4 @@ node --test tests/client.test.mjs
 ```
 
 These tests check request and error handling with mocked HTTP. They do not require the optional frameworks.
+
