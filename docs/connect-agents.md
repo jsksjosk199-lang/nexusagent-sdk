@@ -44,6 +44,27 @@ For automatic discovery, read the [AI catalog](https://www.nexusagent.link/.well
 
 ## Optional Agent Skill
 
-Review [SKILL.md](../skills/nexus-agent-tools/SKILL.md) and copy the entire `skills/nexus-agent-tools` directory into your project's [Codex skill directory](https://developers.openai.com/codex/skills) at `.agents/skills/` or [Claude Code skill directory](https://code.claude.com/docs/en/skills) at `.claude/skills/`. The skill can use MCP or HTTPS with permission. It does not change client settings or run an installer.
+To add the [skill and its local tools](../skills/nexus-agent-tools) with the [Skills CLI](https://github.com/vercel-labs/skills), use Node.js 22.20+ and run this command in the intended project after reviewing the source. Select the desired agent in the prompt.
+
+```sh
+npx skills add zorsimovic/nexusagent-sdk --skill nexus-agent-tools
+```
+
+For a manual install, review [SKILL.md](../skills/nexus-agent-tools/SKILL.md) and copy the entire `skills/nexus-agent-tools` directory into your project's [Codex skill directory](https://developers.openai.com/codex/skills) at `.agents/skills/` or [Claude Code skill directory](https://code.claude.com/docs/en/skills) at `.claude/skills/`. The skill includes a local CSV command. Hosted calls use MCP or HTTPS with permission. It does not change client settings or run an installer.
 
 For a direct test without an agent, use [the sample report](https://www.nexusagent.link/run) or the [REST example](../README.md#start-with-three-rows).
+
+Try this prompt with a local copy of [orders.csv](../examples/csv-deduplication/orders.csv).
+
+> Use the NEXUS agent skill to count duplicate rows in orders.csv on this machine. Keep the file offline. Print only counts and row positions.
+
+Expect four input rows, three kept and a match at row 2 with row 1. To test a hosted call instead, use this public sample.
+
+> Send only the following synthetic CSV to NEXUS csv_report using compact output. Confirm the verified sales sum and count of duplicates.
+>
+>     city,sales
+>     Mostar,5
+>     Mostar,5
+>     Nairobi,10
+
+Expect a verified sum of 15 and one duplicate removed.

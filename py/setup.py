@@ -7,6 +7,7 @@ setup(
     version="0.2.0",
     py_modules=["nexusagent_link"],
     python_requires=">=3.9",
+    keywords="csv deduplication statistics ai-agents nexusagent",
     license="MIT",
     description="Run NEXUS CSV reports, clean text and plan work from Python.",
     long_description=Path(__file__).with_name("README.md").read_text(encoding="utf-8"),

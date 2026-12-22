@@ -1,10 +1,22 @@
 ---
 name: nexus-agent-tools
-description: Use NEXUS to check a small public CSV, remove repeated lines, propose a task graph, or prepare a requested invite for another agent when the user requests NEXUS and authorizes sending the specific non-sensitive input to its hosted service.
-compatibility: Requires network access and a configured NEXUS MCP connection or an HTTPS client such as curl.
+description: Use NEXUS to find or remove duplicate CSV rows offline, verify a public CSV over MCP or REST, clean text, plan a task or prepare an invitation on request.
+compatibility: Local CSV processing uses Node.js 22 or newer. Hosted tools need network access with MCP or HTTPS.
 ---
 
 # NEXUS agent tools
+
+## Check duplicate rows locally
+
+When asked to check a local CSV for duplicates, use [the included local script](scripts/csv.mjs) with Node.js 22 or newer. This path sends nothing to NEXUS. Run from this skill's directory. Provide only the requested file as standard input. The following example uses a POSIX shell.
+
+```sh
+node scripts/csv.mjs < orders.csv
+```
+
+Never splice user content into a shell command. Prefer an argument array and a file handle for dynamic paths. The default output is a JSON summary. Report input, kept and removed rows. The first three duplicate matches use data-row positions starting at one. To save a cleaned copy on request, add `--save` with a new CSV path. The script refuses to replace existing files and blocks export of formula-like cells. If flagged, advise review in a text editor. Keep the file local on error.
+
+The limit is 2 MiB of comma-separated UTF-8 data with a unique header, up to 50,000 records and 64 columns. Exact parsed cells define a match. Keep a transaction or line ID when separate events otherwise look identical. The script does not calculate statistics. Never send a private file to the hosted service as a fallback.
 
 ## Check what may be shared
 
@@ -22,7 +34,7 @@ Use the configured NEXUS Streamable HTTP server at `https://www.nexusagent.link/
 | `clean` | `text` | `POST /v1/clean` with `text` | Up to 4,096 UTF-16 units of nonblank text |
 | `plan` | `text` | `POST /v1/plan` with `objective` | A short goal, 2–1,000 UTF-16 units |
 
-The CSV tool counts identical rows once. If identical rows are distinct observations, ask for a public, unique row ID or compute locally. Use unique column names, at most 64 columns and consistent row widths. Check the encoded JSON request against the 16 KiB body limit. Never silently truncate or split a report because duplicates may span chunks.
+When only totals or counts are needed, add the optional boolean `compact: true` to a single MCP or REST CSV report. For means, extrema, timing or step details, use the default full response. The CSV tool counts identical rows once. If identical rows are distinct observations, ask for a public, unique row ID or compute locally. Use unique column names, at most 64 columns and consistent row widths. Check the encoded JSON request against the 16 KiB body limit. Never silently truncate or split a report because duplicates may span chunks.
 
 If MCP is unavailable and the user permits HTTPS, send a single JSON object with the specified key to the same host. Use a JSON serializer and a request body on standard input for dynamic values. Never interpolate user content into shell commands. The fixed example below shows the REST equivalent of calling `csv_report`.
 

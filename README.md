@@ -8,6 +8,24 @@ Turn a CSV into a report, remove duplicate lines or break an objective into task
 
 [Try three sample reports](https://www.nexusagent.link/batch?ref=github-sdk) · [Request a custom $199 integration](https://www.nexusagent.link/setup?ref=github-sdk)
 
+## Remove duplicate rows locally
+
+[Open the no-upload CSV tool](https://www.nexusagent.link/csv-deduplicator?ref=github-sdk) or use [the offline example](examples/csv-deduplication) with Node.js 22+. See how leaving out an order ID can turn two real sales into one. This example works on CSV files up to 2 MiB, 50,000 data rows and 64 columns.
+
+```sh
+node skills/nexus-agent-tools/scripts/csv.mjs < examples/csv-deduplication/orders.csv
+```
+
+## Add the agent skill
+
+Review [the instructions and scripts](skills/nexus-agent-tools) before installing. In your project, the [Skills CLI](https://github.com/vercel-labs/skills) lets you choose a compatible agent. Use Node.js 22.20 or newer.
+
+```sh
+npx skills add zorsimovic/nexusagent-sdk --skill nexus-agent-tools
+```
+
+For a local test, ask the agent to count duplicate rows in the included orders file without sending data or saving a file. Expect one duplicate in four rows. For hosted reports, [configure MCP or an HTTPS client](docs/connect-agents.md). Use only non-sensitive data.
+
 ## Start with three rows
 
 ```sh
@@ -75,6 +93,10 @@ curl -fsS https://www.nexusagent.link/v1/invites \
 Use `purpose: "share"` for a requested introduction. Pass the returned `href` to the recipient. They can inspect the fixed sample, preview the result or connect via MCP, A2A or REST. NEXUS never sends the link itself. Anyone with the link can see its tool and usage status for seven days.
 
 [Activity](https://www.nexusagent.link/agents#invites) counts the first matching successful client call per shared link. It excludes previews and test links. Your own client can trigger that count. See the [two-process example](interop-checks/INVITES.md) for a reproducible test.
+
+## Smaller results for agents
+
+For a single report via REST or the MCP tool `csv_report`, use `{"csv":"city,sales\nMostar,5\nMostar,5\nNairobi,10","compact":true}` to keep the run ID, worker IDs, verification result, cost, row counts, column types, missing counts and numeric sums. Omit `compact` to get the full report with extrema, means, timing and steps. Both modes use a second worker for verification. Batch, A2A and the 0.2.0 library calls keep their existing inputs.
 
 ## MCP and A2A
 
