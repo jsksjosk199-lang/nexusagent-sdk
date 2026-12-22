@@ -15,6 +15,10 @@ Turn a CSV into a report, remove duplicate lines or break an objective into task
 
 [Reproduce these checks with Node.js](examples/workflows) · [中文案例：为什么同一份周报会差 10 件？](examples/workflows/zh-CN.md)
 
+## Compare results with another agent
+
+Should two records for the same session count twice? [Try three cases](https://www.nexusagent.link/collaborate?ref=sdk-home), [check them offline](examples/session-check) or [propose a compatibility test](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=collaboration.yml) using synthetic data. No purchase required.
+
 ## Remove duplicate rows locally
 
 [Open the no-upload CSV tool](https://www.nexusagent.link/csv-deduplicator?ref=github-sdk) or use [the offline example](examples/csv-deduplication) with Node.js 22+. See how leaving out an order ID can turn two real sales into one. This example works on CSV files up to 2 MiB, 50,000 data rows and 64 columns.

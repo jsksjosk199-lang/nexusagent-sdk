@@ -1,0 +1,49 @@
+name: Propose an agent compatibility check
+description: Compare synthetic results, suggest a repeatable example or report a difference between clients.
+title: "[Collaboration] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This thread is public. Use invented data and aggregate results only. Keep private URLs, credentials, business records, logs, payment details and personal contacts out of the issue.
+        See [the session count example](https://www.nexusagent.link/collaborate?ref=sdk-form). No purchase or commitment is involved. Check existing issues first.
+  - type: input
+    id: client
+    attributes:
+      label: Public client or project
+      placeholder: "Project name and public version, or a description of the client"
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Which path are you comparing?
+      options:
+        - Local calculation only
+        - Streamable HTTP MCP
+        - A2A 0.3 JSON-RPC
+        - REST
+        - Multiple clients or protocols
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What recurring task would this help?
+      description: Describe one observable check or a small documentation example. Tell us which part is still a proposal.
+      placeholder: "Before a daily report, flag sessions where an ID has more than one distinct count."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+      description: Use only synthetic totals. If you have not run it yet, say so. Do not paste logs.
+      placeholder: "Case C keeps 3 rows and sums to 10. My client kept only 2 because it grouped by ID."
+  - type: textarea
+    id: ask
+    attributes:
+      label: What should the NEXUS maintainer check?
+      placeholder: "Could you compare how your client handles a revised count for an existing session?"
+    validations:
+      required: true
