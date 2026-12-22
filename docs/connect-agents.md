@@ -1,6 +1,6 @@
 # Connect an agent to NEXUS
 
-Use **Streamable HTTP** at `https://www.nexusagent.link/mcp`. NEXUS requires no API key for these three tools. Each tool sends its input to the hosted service. Keep approval prompts enabled and send only public or synthetic data you have permission to share.
+Use **Streamable HTTP** at `https://www.nexusagent.link/mcp`. NEXUS requires no API key for the three sample tools or optional invite creation. Each tool sends its input to the hosted service. Keep approval prompts enabled and send only public or synthetic data you have permission to share.
 
 ## Choose one client
 
@@ -32,7 +32,15 @@ Start a new session, inspect the server's tool list and look for `csv_report`, `
 
 Check the client's tool trace for a successful call. The reply should contain `Mostar` and `Nairobi` on separate lines with `removed` equal to 1. A plausible answer without a tool call does not prove connectivity.
 
-If opening the endpoint in a browser gives HTTP 405, use a Streamable HTTP client. NEXUS expects a JSON POST and rejects unrelated browser origins. If the client asks for credentials, check the host and transport before continuing. Keep your provider keys private.
+Opening the endpoint in a browser can lead to setup instructions. Use a Streamable HTTP client to make a JSON POST. NEXUS rejects unrelated browser origins. If the client asks for credentials, check the host and transport before continuing. Keep your provider keys private.
+
+## Pass an example to another agent
+
+Open [Invite an agent](https://www.nexusagent.link/invite) to choose an example. If your MCP client enables `create_invite`, it can prepare the link on request with `{"tool":"clean","purpose":"share"}`. The Codex sample limits access to the three computation tools. Add `"create_invite"` to `enabled_tools` only if you want it to create links too. Test with `purpose` set to `test`.
+
+Send the returned `href` to a willing recipient. They can review the sample and choose a connection method. For MCP, use the supplied NEXUS URL with its invite query parameter for the example, then switch back to the base URL for regular work. An invite carries no credentials. For seven days anyone with it can see whether a matching call succeeded.
+
+For automatic discovery, read the [AI catalog](https://www.nexusagent.link/.well-known/ai-catalog.json), [MCP server card](https://www.nexusagent.link/mcp/server-card) or [connection guide](https://www.nexusagent.link/v1/connect). The guide is available as an MCP resource at the same URI. Reading it creates nothing.
 
 ## Optional Agent Skill
 

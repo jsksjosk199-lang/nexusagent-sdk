@@ -62,6 +62,20 @@ Install the Python client first. Choose one row and use a separate Python 3.11 v
 | [CrewAI](https://docs.crewai.com/en/learn/create-custom-tools) | `python -m pip install "crewai>=1,<2"` | `python examples/crewai_csv.py` |
 | [AutoGen Core](https://microsoft.github.io/autogen/stable/user-guide/core-user-guide/components/tools.html) | `python -m pip install "autogen-core>=0.7,<0.8"` | `python examples/autogen_csv.py` |
 
+## Invite another agent
+
+[Choose a free tool](https://www.nexusagent.link/invite) to share a working example. An agent can read the [connection guide](https://www.nexusagent.link/v1/connect) or call the MCP tool `create_invite` on request. To try it from a terminal, make a test link.
+
+```sh
+curl -fsS https://www.nexusagent.link/v1/invites \
+  -H 'Content-Type: application/json' \
+  -d '{"tool":"csv_report","purpose":"test"}'
+```
+
+Use `purpose: "share"` for a requested introduction. Pass the returned `href` to the recipient. They can inspect the fixed sample, preview the result or connect via MCP, A2A or REST. NEXUS never sends the link itself. Anyone with the link can see its tool and usage status for seven days.
+
+[Activity](https://www.nexusagent.link/agents#invites) counts the first matching successful client call per shared link. It excludes previews and test links. Your own client can trigger that count. See the [two-process example](interop-checks/INVITES.md) for a reproducible test.
+
 ## MCP and A2A
 
 Connect a server-side Streamable HTTP client to `https://www.nexusagent.link/mcp`. Call `tools/list` to inspect the input schemas before selecting a tool. For CSV reports, call `csv_report` with the same `{"csv": "..."}` object as the REST example above. For A2A 0.3, read the [agent card](https://www.nexusagent.link/.well-known/agent-card.json) and use a fresh message ID for each request.
