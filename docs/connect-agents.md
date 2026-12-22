@@ -1,6 +1,8 @@
 # Connect an agent to NEXUS
 
-Use **Streamable HTTP** at `https://www.nexusagent.link/mcp`. NEXUS requires no API key for `csv_report`, `csv_diff`, `clean`, `plan` or optional invite creation. Each tool sends its input to the hosted service. Keep approval prompts enabled and send only public or synthetic data you have permission to share.
+Use **Streamable HTTP** at `https://www.nexusagent.link/mcp`. NEXUS requires no API key for `csv_report`, `csv_diff`, `csv_reconcile`, `clean`, `plan` or optional invite creation. Each tool sends its input to the hosted service. Keep approval prompts enabled and send only public or synthetic data you have permission to share.
+
+[Check the live MCP tool list](https://www.nexusagent.link/developers#tools) if a directory shows fewer tools. The button reads the current server list without running a tool. Check your client’s allowlist separately. The [Codex example](../integrations/codex.toml) lists five read-only tools and keeps approval prompts on.
 
 ## Choose one client
 
@@ -22,7 +24,7 @@ The client names link to their official setup guides. In an existing settings fi
 
 ## Confirm a real tool call
 
-Start a new session, inspect the server's tool list and look for `csv_report`, `csv_diff`, `clean` and `plan`. To test with synthetic data, send this prompt to the client.
+Start a new session, inspect the server's tool list and look for `csv_report`, `csv_diff`, `csv_reconcile`, `clean` and `plan`. To test with synthetic data, send this prompt to the client.
 
 > Use the NEXUS clean tool. I authorize sending only the following three sample lines to NEXUS. Show the returned text and the number of lines removed.
 >
@@ -54,9 +56,28 @@ The response contains `version`, row totals, `added`, `removed`, `changed`, `unc
 
 The hosted comparison is free and needs no login or API key. REST sends the same object to `POST https://www.nexusagent.link/v1/diff`. For A2A 0.3, send a single text part containing `diff:` immediately followed by the compact JSON object. See the [three-interface example](../examples/csv-diff). Its public mode is an explicit `--public-demo` that sends only immutable inline synthetic rows to the exact NEXUS HTTPS origin; an ordinary URL argument remains limited to loopback.
 
+## Reconcile stock by SKU
+
+Two exports can have the same total even when stock has shifted. [Run this free example over REST, MCP and A2A](https://www.nexusagent.link/developers?sample=reconcile&ref=github-sdk#check) or use the following arguments for `csv_reconcile`.
+
+```json
+{
+  "before": "sku,stock\nA12,40\nB07,30\nC05,20\nK11,10",
+  "after": "stock,sku\n10,K11\n45,B07\n25,A12\n20,D09",
+  "key": "sku",
+  "measure": "stock",
+  "max_gross": "10",
+  "max_removed": 0
+}
+```
+
+Both totals are 100. Gains of 35 and losses of 35 produce net 0 and gross 70. The result is `review` because gross movement exceeds 10 and one SKU disappeared. The key and measure must be distinct columns. IDs must be unique and nonblank. Use plain decimal numbers for the measure.
+
+Each hosted CSV is limited to 8,192 UTF-8 bytes. [Check the example from a terminal](../examples/reconcile) or [work locally in a browser](https://www.nexusagent.link/reconcile) with up to 2 MiB per file. For a recurring check, [review a sample setup request](https://www.nexusagent.link/setup?ref=github-reconcile#brief) before sharing any public details.
+
 ## Pass an example to another agent
 
-Open [Invite an agent](https://www.nexusagent.link/invite) to choose an example. If your MCP client enables `create_invite`, it can prepare the link on request with `{"tool":"clean","purpose":"share"}`. An existing client allowlist may need `csv_diff` added separately. Add `"create_invite"` to `enabled_tools` only if you want it to create links too. Test with `purpose` set to `test`.
+Open [Invite an agent](https://www.nexusagent.link/invite) to choose an example. If your MCP client enables `create_invite`, it can prepare the link on request with `{"tool":"clean","purpose":"share"}`. Invitations support `clean`, `plan` and `csv_report`. Use `csv_diff` and `csv_reconcile` directly. Add `"create_invite"` to `enabled_tools` only if you want it to create links too. Test with `purpose` set to `test`.
 
 Send the returned `href` to a willing recipient. They can review the sample and choose a connection method. For MCP, use the supplied NEXUS URL with its invite query parameter for the example, then switch back to the base URL for regular work. An invite carries no credentials. For seven days anyone with it can see whether a matching call succeeded.
 

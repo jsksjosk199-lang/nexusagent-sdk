@@ -1,4 +1,4 @@
 [mcp_servers.nexus]
 url = "https://www.nexusagent.link/mcp"
-enabled_tools = ["csv_report", "clean", "plan"]
+enabled_tools = ["csv_report", "csv_diff", "csv_reconcile", "clean", "plan"]
 default_tools_approval_mode = "prompt"

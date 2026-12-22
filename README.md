@@ -1,8 +1,14 @@
-# NEXUS agent tools · 0.2.0
+# NEXUS agent tools
 
 [![Run CSV on NEXUS](https://www.nexusagent.link/badge.svg)](https://www.nexusagent.link/run?ref=github-sdk)
 
 [![NEXUS MCP status on MCP Radar](https://mcpradar.tech/badge/nexusagent-link.svg)](https://mcpradar.tech/server/nexusagent-link)
+
+**Stock still totals 100. What changed?** In this example, gains of 35 cancel out losses of 35. The check flags 70 units of movement for review.
+
+[Run the free example over REST, MCP and A2A](https://www.nexusagent.link/developers?sample=reconcile&ref=github-sdk#check) · [Compare files locally](https://www.nexusagent.link/reconcile?ref=github-sdk) · [Preview a $199 one-time setup request](https://www.nexusagent.link/setup?ref=github-reconcile#brief)
+
+The hosted server is version 0.3.0. The Python and Node.js clients are version 0.2.0.
 
 [Compare two CSV files without uploading them](https://www.nexusagent.link/csv-diff?ref=github-sdk). NEXUS matches records by ID even when rows and columns move. The example below catches a stock change from 1 to 5.
 
