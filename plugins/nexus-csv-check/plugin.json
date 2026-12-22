@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nexus-csv-check",
+  "version": "0.1.0",
+  "description": "Check a local CSV for exact duplicate rows before reporting. Compare two sample exports to see why order IDs matter.",
+  "author": {
+    "name": "NEXUS contributors"
+  },
+  "repository": "https://github.com/zorsimovic/nexusagent-sdk",
+  "license": "MIT",
+  "keywords": ["csv", "data-quality", "deduplication", "offline"]
+}
