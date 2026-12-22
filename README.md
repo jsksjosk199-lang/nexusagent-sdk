@@ -22,13 +22,13 @@ The demo sends only built-in synthetic rows to NEXUS. It never reads your files.
 node examples/agent-handoff/check.mjs
 ```
 
-[Try a free batch sample](https://www.nexusagent.link/batch?ref=github-sdk) · [Estimate monthly batch costs from $8](https://www.nexusagent.link/?ref=github-sdk#plans)
+**Does your agent get 7, 9 or 11?** [Try the four rows independently](examples/agent-handoff#compare-your-agent) and [share a synthetic result](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=collaboration.yml). A local calculation is enough.
+
+[Try a free batch sample](https://www.nexusagent.link/batch?ref=github-sdk) · [Estimate monthly batch costs from $8](https://www.nexusagent.link/?ref=github-sdk#plans) · [Request a scope review for one $199 workflow](https://www.nexusagent.link/setup?ref=sdk-handoff)
 
 For private files, use the [local CSV tool](examples/csv-deduplication) instead of a hosted call. Hosted inputs go to the public NEXUS service and must contain only public or synthetic data you have permission to send.
 
 [Agent Skill](skills/nexus-agent-tools/SKILL.md) · [Developer guide](https://www.nexusagent.link/developers?ref=github-sdk) · [OpenAPI](https://www.nexusagent.link/openapi.json) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=link.nexusagent.www)
-
-[Check up to eight files locally for free before using batch quota](https://www.nexusagent.link/batch?ref=github-sdk) · [Request a scope review for one $199 workflow](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=workflow.yml)
 
 ## Try two recurring checks
 

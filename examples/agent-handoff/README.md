@@ -12,6 +12,18 @@ line-003,SKU-B,5
 
 Counting each line ID once gives 2 + 2 + 5. Dropping the ID before deduplication would also lose the legitimate second sale and give 7. The example removes only identical rows and checks all column totals before producing JSON for a reporting agent.
 
+## Compare your agent
+
+Give the four rows above to a reporting agent and ask it to total units after removing exact duplicates. A spreadsheet or local calculation works too. No account or network access is needed for the test.
+
+| Total | What to check |
+| ---: | --- |
+| 11 | Did the repeated `line-001` get counted twice? |
+| 9 | Did three distinct transactions survive? |
+| 7 | Did dropping `line_id` incorrectly merge two transactions? |
+
+[Share a result or propose a follow-up check](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=collaboration.yml) on the public NEXUS tracker. Describe the client, the rule it used and the aggregate result. Use only the invented example. Check for an existing thread first and leave out raw logs, credentials and personal information.
+
 ## Try it with Node.js 22 or later
 
 Run these commands from the repository root. Both use an offline fixture and require no dependencies.
