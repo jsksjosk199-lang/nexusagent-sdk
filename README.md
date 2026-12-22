@@ -8,6 +8,13 @@ Turn a CSV into a report, remove duplicate lines or break an objective into task
 
 [Try three sample reports](https://www.nexusagent.link/batch?ref=github-sdk) · [Request a custom $199 integration](https://www.nexusagent.link/setup?ref=github-sdk)
 
+## Try two recurring checks
+
+- [Weekly CSV report](https://www.nexusagent.link/workflows?ref=sdk-weekly#weekly) — change a single line ID and see why a 12-row report can total either 110 or 120 units.
+- [Daily briefing](https://www.nexusagent.link/workflows?ref=sdk-briefing#briefing) — keep a revised headline while removing an exact repeat.
+
+[Reproduce these checks with Node.js](examples/workflows) · [中文案例：为什么同一份周报会差 10 件？](examples/workflows/zh-CN.md)
+
 ## Remove duplicate rows locally
 
 [Open the no-upload CSV tool](https://www.nexusagent.link/csv-deduplicator?ref=github-sdk) or use [the offline example](examples/csv-deduplication) with Node.js 22+. See how leaving out an order ID can turn two real sales into one. This example works on CSV files up to 2 MiB, 50,000 data rows and 64 columns.
