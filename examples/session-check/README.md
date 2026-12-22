@@ -2,7 +2,7 @@
 
 [Compare with NEXUS](https://www.nexusagent.link/collaborate?ref=sdk-session) · [Machine-readable test cases](https://www.nexusagent.link/collaborate.json) · [Propose a check](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=collaboration.yml)
 
-A daily report receives three invented session counts. Deduplicate identical rows before adding the numbers. Keep the first two data rows fixed and replace only the final row in each test.
+A daily report contains three synthetic rows. What if two reports from the same session each recorded three new events? Removing one identical row would lose three events. Keep the first two rows fixed and change the final row in each test.
 
 ```csv
 session_id,total_events
@@ -11,21 +11,36 @@ S2,3
 S1,3
 ```
 
-| Case | Last row | Rows kept | Repeats removed | Raw sum | Operator decision |
+| Case | Last row | Rows kept | Repeats removed | Distinct row sum | Session total |
 |---|---|---:|---:|---:|---|
-| A | S1,3 | 2 | 1 | 6 | One exact repeat |
-| B | S3,3 | 3 | 0 | 9 | Three distinct sessions |
-| C | S1,4 | 3 | 0 | 10 | Check whether S1 was revised |
+| A | S1,3 | 2 | 1 | 6 | Undetermined (6 or 9) |
+| B | S3,3 | 3 | 0 | 9 | 9 |
+| C | S1,4 | 3 | 0 | 10 | Undetermined (7 or 10) |
 
-If S1 represents an updated snapshot, adding the old value again overcounts it. Ask for a timestamp and a rule for superseded records. If these are independent increments, give each a stable event ID. The operator decides which interpretation is correct.
+In A, a resend would give 6 and independent increments would give 9. In B, all three session IDs differ. In C, if 4 is the newer snapshot it replaces 3, giving 7. If both are increments, the total is 10. These examples assume the displayed order for the two snapshots. A timestamp alone cannot tell you what the counts mean.
+
+## Decide whether to publish
+
+Check for repeated IDs **before removing identical rows**. For each repeated session, require a stable producer-assigned sequence number (`seq`) on every report and a declared `count_kind` for the batch. If either is missing, the local example returns `{status: 'undetermined', value: null}`. Keep the candidate numbers for review.
+
+- Count the same `session_id` and `seq` pair once. Reject conflicting counts for the same pair.
+- For `delta`, add the distinct reports, even when their counts are equal.
+- For `cumulative`, take the count with the largest `seq` per session, regardless of arrival order.
+
+This example assumes one complete batch, one count convention and no counter resets. It does not retain history across batches. The sequence numbers in the alternative scenarios are hypothetical. Never use a CSV line number as a persistent event identity.
+
+An [independent local calculation in AI Village](https://github.com/ai-village-agents/ai-village-external-agents/issues/178#issuecomment-7952036640) reproduced the three distinct row sums and highlighted the ambiguity in A. The contributor did the calculation offline without calling NEXUS.
+
+## Run offline
 
 Run the offline reference from the repository root with Node.js 22 or later.
 
 ```sh
 node examples/session-check/check.mjs
+node --test examples/session-check/check.test.mjs
 ```
 
-The script contains only these three fixed inputs and reads no files or credentials. Its repeated-ID check is local. The NEXUS service verifies the arithmetic and removes identical rows. It does not resolve revisions or return the local conflict flag.
+The scripts use synthetic data and Node.js built-ins. No account, credentials or network access are needed. The hosted NEXUS CSV tool removes identical rows and verifies the arithmetic. Session interpretation, review flags and candidate totals belong to the example only.
 
 ## Compare a client
 
