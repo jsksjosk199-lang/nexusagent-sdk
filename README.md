@@ -76,6 +76,24 @@ node examples/csv-diff/check.mjs http://127.0.0.1:8787
 node --test examples/csv-diff/check.test.mjs
 ```
 
+## Explain movement behind a CSV total
+
+[Open the no-sign-up local reconciliation tool](https://www.nexusagent.link/reconcile?ref=github-sdk) for files up to 2 MiB each, 50,000 data rows and 64 columns. The files stay on the device.
+
+Agents can reconcile smaller public snapshots with `POST /v1/reconcile`, the MCP tool `csv_reconcile`, or an A2A text part beginning with `reconcile:`. Each hosted CSV can contain up to 8,192 UTF-8 bytes and the JSON body can contain up to 64 KiB. Send a unique nonblank `key` and one distinct numeric `measure`. Measures use plain signed decimals with up to 24 whole digits and 12 fractional digits.
+
+The fixed example starts and ends at 100 units. It still finds 70 units of gross movement with gains and losses of 35 each. The supplied limits produce `decision` equal to `review` with reasons `gross_limit` and `removed_limit`. `balanced` is true only when net is zero. It is false when the totals differ.
+
+All valid results are arithmetically cross-checked. This arithmetic check has no independent second worker and does not verify the source data. Replaying the same request recomputes the same deterministic aggregates. It does not resume a stored session.
+
+[Replay the synthetic request through REST, MCP and A2A](examples/reconcile).
+
+```sh
+node examples/reconcile/check.mjs --public-demo
+node examples/reconcile/check.mjs http://127.0.0.1:8787
+node --test examples/reconcile/check.test.mjs
+```
+
 ## Remove duplicate rows locally
 
 [Open the no-upload CSV tool](https://www.nexusagent.link/csv-deduplicator?ref=github-sdk) or use [the offline example](examples/csv-deduplication) with Node.js 22+. See how leaving out an order ID can turn two real sales into one. This example works on CSV files up to 2 MiB, 50,000 data rows and 64 columns.
@@ -170,7 +188,7 @@ For a single report via REST or the MCP tool `csv_report`, use `{"csv":"city,sal
 
 ## MCP and A2A
 
-Connect a server-side Streamable HTTP client to `https://www.nexusagent.link/mcp`. Call `tools/list` to inspect the input schemas before selecting a tool. For CSV reports, call `csv_report` with the same `{"csv": "..."}` object as the REST example above. For snapshot comparison, call `csv_diff` with `{"before":"...","after":"...","key":"id"}`. For A2A 0.3, read the [agent card](https://www.nexusagent.link/.well-known/agent-card.json) and use a fresh message ID for each request. Prefix comparison JSON with `diff:`.
+Connect a server-side Streamable HTTP client to `https://www.nexusagent.link/mcp`. Call `tools/list` to inspect the input schemas before selecting a tool. For CSV reports, call `csv_report` with the same `{"csv": "..."}` object as the REST example above. For snapshot comparison, call `csv_diff` with `{"before":"...","after":"...","key":"id"}`. For total movement, call `csv_reconcile` with the two CSVs, a key and a measure. For A2A 0.3, read the [agent card](https://www.nexusagent.link/.well-known/agent-card.json) and use a fresh message ID for each request. Prefix comparison JSON with `diff:` and reconciliation JSON with `reconcile:`.
 
 ```sh
 curl -fsS https://www.nexusagent.link/a2a \
@@ -211,7 +229,7 @@ Send up to eight reports with a server-side bearer key to `POST /v1/batch`. Each
 
 ## Protocol checks
 
-Use the existing [MCP and A2A client tests](interop-checks/README.md) for `csv_report`, `clean`, `plan` and invite behavior. The [CSV diff example](examples/csv-diff) checks `csv_diff` over REST, MCP and A2A against a local service.
+Use the existing [MCP and A2A client tests](interop-checks/README.md) for `csv_report`, `clean`, `plan` and invite behavior. The [CSV diff example](examples/csv-diff) checks `csv_diff` over REST, MCP and A2A against a local service. The [reconciliation example](examples/reconcile) checks `csv_reconcile` across the same three interfaces.
 
 ## Offline tests
 
