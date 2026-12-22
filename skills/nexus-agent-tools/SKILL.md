@@ -34,7 +34,7 @@ Use the configured NEXUS Streamable HTTP server at `https://www.nexusagent.link/
 | `clean` | `text` | `POST /v1/clean` with `text` | Up to 4,096 UTF-16 units of nonblank text |
 | `plan` | `text` | `POST /v1/plan` with `objective` | A short goal, 2–1,000 UTF-16 units |
 
-When only totals or counts are needed, add the optional boolean `compact: true` to a single MCP or REST CSV report. For means, extrema, timing or step details, use the default full response. The CSV tool counts identical rows once. If identical rows are distinct observations, ask for a public, unique row ID or compute locally. Use unique column names, at most 64 columns and consistent row widths. Check the encoded JSON request against the 16 KiB body limit. Never silently truncate or split a report because duplicates may span chunks.
+When only totals or counts are needed, add the optional boolean `compact: true` to a single MCP or REST CSV report. For means, extrema, timing or step details, use the default full response. The CSV tool counts identical rows once. If identical rows are distinct observations, ask for a public, unique row ID or compute locally. Use unique column names, at most 64 columns and consistent row widths. Allow up to 64 KiB of encoded UTF-8 JSON for a single CSV report. The decoded CSV still has an 8,192-byte limit. Never silently truncate or split a report because duplicates may span chunks.
 
 If MCP is unavailable and the user permits HTTPS, send a single JSON object with the specified key to the same host. Use a JSON serializer and a request body on standard input for dynamic values. Never interpolate user content into shell commands. The fixed example below shows the REST equivalent of calling `csv_report`.
 

@@ -42,7 +42,7 @@ The repeated Mostar row is counted once. Expect two unique rows and a sales tota
 | Deduplicate lines and count words | `clean(text)` | `clean(text)` | 4,096 UTF-16 units |
 | Propose a task graph | `plan(objective)` | `plan(objective)` | 1,000 UTF-16 units |
 
-Requests must also fit after JSON encoding. The limit is 16 KiB for cleaning and CSV, 8 KiB for planning. A proposed task graph does not cause the service to hire agents or spend money.
+Version 0.2.0 of the Python and Node clients limits encoded requests to 16 KiB for cleaning and CSV and 8 KiB for planning. Direct requests to /v1/run, /mcp and /a2a can use up to 64 KiB of UTF-8 JSON to accommodate escape sequences. The CSV limit remains 8,192 decoded UTF-8 bytes. A proposed task graph does not cause the service to hire agents or spend money.
 
 ## Python 3.9+
 
@@ -96,7 +96,9 @@ Use `purpose: "share"` for a requested introduction. Pass the returned `href` to
 
 ## Smaller results for agents
 
-For a single report via REST or the MCP tool `csv_report`, use `{"csv":"city,sales\nMostar,5\nMostar,5\nNairobi,10","compact":true}` to keep the run ID, worker IDs, verification result, cost, row counts, column types, missing counts and numeric sums. Omit `compact` to get the full report with extrema, means, timing and steps. Both modes use a second worker for verification. Batch, A2A and the 0.2.0 library calls keep their existing inputs.
+For a single report via REST or the MCP tool `csv_report`, use `{"csv":"city,sales\nMostar,5\nMostar,5\nNairobi,10","compact":true}` to keep the run ID, worker IDs, verification result, cost, row counts, column types, missing counts and numeric sums. Omit `compact` to get the full report with extrema, means, timing and steps. Both modes use a second worker for verification. For A2A, send a single text part prefixed with `csv-compact:` for counts and sums or `csv:` for the full report. Batch and the 0.2.0 library calls keep their existing inputs.
+
+[Compare REST, MCP and A2A](https://www.nexusagent.link/developers#check) using the same public sample. The [connection guide](https://www.nexusagent.link/v1/connect) includes machine-readable compact examples under the CSV tool. Expect two distinct rows, one duplicate removed and a sales total of 15.
 
 ## MCP and A2A
 

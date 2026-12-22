@@ -31,7 +31,7 @@ async function request(input, init) {
   });
 }
 
-function validate(tool, data) {
+function validate(tool, data, compact=false) {
   if (tool === 'clean') {
     assert.equal(data.removed, 1);
     assert.equal(data.text, 'sampleA\nsampleB');
@@ -41,6 +41,9 @@ function validate(tool, data) {
   } else {
     assert.equal(data.verified, true);
     assert.equal(data.columns[1].sum, 15);
+    assert.equal(data.unique_rows, 2);
+    assert.equal('mean' in data.columns[1], !compact);
+    assert.equal('steps' in data, !compact);
     assert.equal(data.duplicates_removed, 1);
     assert.equal(data.cost.amount_cents, 0);
     assert.notEqual(data.workers.analysis, data.workers.verification);
@@ -60,11 +63,11 @@ async function mcp() {
     const list = await client.listTools();
     for (const tool of tools) assert(list.tools.some(t => t.name === tool));
     pass();
-    for (const [name, args] of [['plan',{text:objective}], ['clean',{text}], ['csv_report',{csv}]]) {
-      step = 'MCP_' + name.toUpperCase();
+    for (const [name, args] of [['plan',{text:objective}], ['clean',{text}], ['csv_report',{csv}], ['csv_report',{csv,compact:true}]]) {
+      step = 'MCP_' + name.toUpperCase() + (args.compact ? '_COMPACT' : '');
       const out = await client.callTool({name, arguments:args});
       assert(!out.isError && out.content[0].type === 'text');
-      validate(name, JSON.parse(out.content[0].text));
+      validate(name, JSON.parse(out.content[0].text), args.compact);
       pass();
     }
   } finally {
@@ -78,15 +81,15 @@ async function a2a() {
   const factory = new ClientFactory({cardResolver, transports:[new JsonRpcTransportFactory(options)]});
   const client = await factory.createFromUrl(site, '/.well-known/agent-card.json');
   pass();
-  for (const [name, value] of [['plan',objective], ['clean','clean:'+text], ['csv_report','csv:'+csv]]) {
-    step = 'A2A_' + name.toUpperCase();
+  for (const [name, value, compact] of [['plan',objective], ['clean','clean:'+text], ['csv_report','csv:'+csv], ['csv_report','csv-compact:'+csv,true]]) {
+    step = 'A2A_' + name.toUpperCase() + (compact ? '_COMPACT' : '');
     const out = await client.sendMessage({message:{
       role:Role.ROLE_USER, messageId:randomUUID(), parts:[{content:{$case:'text',value}}],
       contextId:'', taskId:'', extensions:[], referenceTaskIds:[]
     }});
     assert.equal(out.role, Role.ROLE_AGENT);
     assert.equal(out.parts[0].content.$case, 'text');
-    validate(name, JSON.parse(out.parts[0].content.value));
+    validate(name, JSON.parse(out.parts[0].content.value), compact);
     pass();
   }
 }
