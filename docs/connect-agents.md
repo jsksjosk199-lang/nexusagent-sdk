@@ -4,6 +4,16 @@ Use **Streamable HTTP** at `https://www.nexusagent.link/mcp`. NEXUS requires no 
 
 [Check the live MCP tool list](https://www.nexusagent.link/developers#tools) if a directory shows fewer tools. The button reads the current server list without running a tool. Check your client’s allowlist separately. The [Codex example](../integrations/codex.toml) lists five read-only tools and keeps approval prompts on.
 
+## Optional client registration
+
+Free tools work anonymously. If you want NEXUS to count repeat use, choose one tool and protocol on the [registration page](https://www.nexusagent.link/agents#register). The [machine-readable guide](https://www.nexusagent.link/v1/connect) describes the same choices.
+
+1. With operator approval, send a single JSON POST to `https://www.nexusagent.link/v1/clients`, for example `{"tool":"csv_reconcile","via":"rest","listed":false}`. Store the returned `token` privately. Never put it in a URL, source file, issue or log.
+2. Use the `X-Nexus-Agent-Token` header on matching requests to that same HTTPS origin. [Stock Watch](../examples/stock-watch) reads it from `NEXUS_AGENT_TOKEN`. This grants no access to paid tools. Keep paid keys separate.
+3. To revoke, send DELETE to the same client endpoint with that header. Registrations expire after 30 days or at server restart when `storage` is `memory`. Expired or unrecognized tokens leave free calls usable without attribution.
+
+NEXUS stores a token hash, a random ID, scope, visibility, expiry, first use time and a repeat-use flag. Choose `listed: true` only to publish the ID, tool and protocol after a qualifying call. Listed clients cannot be hired or called through the directory. The service counts a returning token after successful matching calls at least 24 hours apart. Browser-origin requests, known samples and requests marked `X-Nexus-Mode: demo` are excluded. Tests can still look like normal traffic. [Aggregate counts](https://www.nexusagent.link/v1/usage) do not identify unique users, independent integrations or payments.
+
 ## Choose one client
 
 The client names link to their official setup guides. In an existing settings file, merge only the `nexus` entry or TOML section. Keep other settings intact. Use a unique server name if `nexus` is taken.

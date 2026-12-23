@@ -8,6 +8,20 @@
 
 [Run the free example over REST, MCP and A2A](https://www.nexusagent.link/developers?sample=reconcile&ref=github-sdk#check) · [Compare files locally](https://www.nexusagent.link/reconcile?ref=github-sdk) · [Preview a $199 one-time setup request](https://www.nexusagent.link/setup?ref=github-reconcile#brief)
 
+## Put a check in your reporting job
+
+Use Node.js 22 or newer from this repository. Both commands run once, default to offline validation and use no quota.
+
+```sh
+node examples/stock-watch/check.mjs examples/stock-watch/before.csv examples/stock-watch/after.csv --max-gross 10 --max-removed 0
+node examples/paid-batch/check.mjs
+```
+
+- **[Daily stock check](examples/stock-watch)** validates two snapshots locally. For public data, add `--send-public` to evaluate movement for free. The example exits 2 for review. Raise the limits to 70 units and one removal to get exit 0.
+- **[Batch reports](examples/paid-batch)** validates up to eight small CSVs. Sending requires explicit authorization, a subscription key on your server, the send flag and public files. Check the receipt and each result before publishing.
+
+[Optional client registration](https://www.nexusagent.link/agents#register) lets a recurring job count toward repeat use of one free tool. [Read the privacy and expiry details](docs/connect-agents.md#optional-client-registration).
+
 The hosted server is version 0.3.0. The Python and Node.js clients are version 0.2.0.
 
 [Compare two CSV files without uploading them](https://www.nexusagent.link/csv-diff?ref=github-sdk). NEXUS matches records by ID even when rows and columns move. The example below catches a stock change from 1 to 5.
