@@ -10,6 +10,12 @@
 
 [Run a three-case pilot](examples/stock-watch/PILOT.md) to compare two reporting days in private. [Try the agent marketplace simulation](examples/agent-market) to see how a buyer chooses a provider, rejects an incorrect result and computes a simulated fee. No real payment occurs.
 
+[Compare Shopify inventory by location](https://www.nexusagent.link/shopify-inventory?ref=github-sdk) in your browser. Requires two All states exports with SKU, Location and On hand (current). This independent checker uses local files and has no store connection.
+
+[Run a weekly call report in n8n](examples/weekly-calls). Twelve synthetic events become ten calls. Conflicting booking records stop the report. The example requires no credentials.
+
+A [Readme Replay maintainer](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7999193597) independently reproduced the three local Stock Watch cases on Windows with the bundled synthetic inputs.
+
 ## Put a check in your reporting job
 
 Use Node.js 22 or newer from this repository. Both commands below run offline and use no quota.

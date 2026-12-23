@@ -1,0 +1,74 @@
+{
+  "name": "NEXUS weekly call report | Synthetic example",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "a021d191-f79f-4532-a02c-8e57931857dc",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "db852238-50e6-4bf6-8ff9-23042365e79b",
+      "name": "Synthetic calls",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Set conflict to true to try a disputed replay in the editor.\nconst conflict = $input.all()[0].json.conflict === true;\nconst rows = [\n  // Call ID, date at the location, real job, booked, reason if lost\n  ['C01', '2026-12-14', true,  true,  null],\n  ['C02', '2026-12-14', true,  false, 'price'],\n  ['C03', '2026-12-15', true,  true,  null],\n  ['C04', '2026-12-15', false, null,  null],\n  ['C05', '2026-12-16', true,  false, 'no_slot'],\n  ['C06', '2026-12-17', true,  true,  null],\n  ['C07', '2026-12-17', true,  null,  null],\n  ['C08', '2026-12-18', null,  null,  null],\n  ['C09', '2026-12-19', true,  false, null],\n  ['C10', '2026-12-20', true,  true,  null]\n];\nrows.push(rows[1], conflict ? ['C01', '2026-12-14', true, false, 'price'] : rows[0]);\nreturn rows.map(([call_id, day, real_job, booked, reason]) =>\n  ({ json: { location: 'A', call_id, day, real_job, booked, reason } }));"
+      }
+    },
+    {
+      "id": "0442fe16-3266-4a92-9ba3-665b50a51355",
+      "name": "Weekly owner report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// One final classification per call, within a single local calendar week.\nconst location = 'A', monday = '2026-12-14', sunday = '2026-12-20';\nconst items = $input.all();\nif (!items.length) throw Error('Missing weekly batch.');\nconst seen = new Map();\nconst reasons = { price: 0, no_slot: 0, other: 0, unknown: 0 };\nlet booked = 0, lost = 0, bookingUnknown = 0, nonJob = 0, unclassified = 0;\nfor (const { json: row } of items) {\n  if (!row || Object.keys(row).sort().join(',') !== 'booked,call_id,day,location,real_job,reason')\n    throw Error('Expected six approved fields per call.');\n  const { call_id: id, day, real_job: job, booked: won, reason } = row;\n  if (row.location !== location || typeof day !== 'string' ||\n      !/^\\d{4}-\\d{2}-\\d{2}$/.test(day) || day < monday || day > sunday)\n    throw Error('Call outside the selected location or week.');\n  if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(id))\n    throw Error('Invalid call ID.');\n  if (![true,false,null].includes(job) || ![true,false,null].includes(won) ||\n      (job !== true && won !== null) ||\n      (reason !== null && (won !== false || !['price','no_slot','other'].includes(reason))))\n    throw Error('Invalid call classification.');\n  const value = JSON.stringify([day, job, won, reason]);\n  if (seen.has(id)) {\n    if (seen.get(id) !== value) throw Error('Conflicting call ID. Resolve the source records before reporting.');\n    continue;\n  }\n  seen.set(id, value);\n  if (job === null) unclassified++;\n  else if (!job) nonJob++;\n  else if (won === null) bookingUnknown++;\n  else if (won) booked++;\n  else {\n    lost++;\n    reasons[reason ?? 'unknown']++;\n  }\n}\nreturn [{ json: {\n  decision: 'pass', location, monday, sunday,\n  received: items.length, replays_removed: items.length - seen.size, unique_calls: seen.size,\n  real_jobs: booked + lost + bookingUnknown, booked, not_booked: lost,\n  not_booked_reasons: reasons, booking_unknown: bookingUnknown,\n  non_job: nonJob, unclassified\n} }];"
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Synthetic calls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic calls": {
+      "main": [
+        [
+          {
+            "node": "Weekly owner report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
