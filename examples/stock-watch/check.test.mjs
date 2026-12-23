@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEMO_INPUT, EXPECTED_RESULT } from '../reconcile/check.mjs';
 import { run } from './check.mjs';
+import { daily } from './daily.mjs';
 
 const dir = fileURLToPath(new URL('.', import.meta.url));
 const files = [join(dir, 'before.csv'), join(dir, 'after.csv')];
@@ -114,4 +115,120 @@ test('HTTP errors, transport failures and contradictory or incomplete replies fa
     assert.equal(result.output.decision, 'error');
     assert.doesNotMatch(JSON.stringify(result.output), /private|nxag_|A12/);
   }
+});
+
+test('local evaluation matches the fixed contract without any request or token', async () => {
+  let requests = 0;
+  const offline = { request: async () => { requests++; }, token: 'invalid' };
+  const result = await run([...files, ...options, '--local'], offline);
+  assert.equal(result.code, 2);
+  for (const [field, value] of Object.entries(result.output)) assert.deepEqual(value, EXPECTED_RESULT[field]);
+  const pass = await run([...files, '--local', '--max-gross', '70', '--max-removed', '1'], offline);
+  assert.equal(pass.code, 0);
+  assert.equal(pass.output.decision, 'pass');
+  assert.equal((await run([...remote, '--local'], offline)).code, 1);
+  assert.equal(requests, 0);
+});
+
+test('signed quantities and sub-unit changes remain exact at the decimal limits', async t => {
+  const a = await fixture(t, 'sku,stock\n"p,""x",-0.000000000001\n01,999999999999999999999999\n1,5\n');
+  const b = await fixture(t, 'stock,sku\n5,1\n999999999999999999999999,01\n0.000000000001,"p,""x"');
+  const result = await run([a, b, '--local', '--max-gross', '0.000000000001']);
+  assert.equal(result.code, 2);
+  assert.equal(result.output.gross, '0.000000000002');
+  assert.equal(result.output.net, '0.000000000002');
+  assert.equal(result.output.before_total, '1000000000000000000000003.999999999999');
+  assert.equal(result.output.unchanged, 2);
+  assert.equal(result.output.changed, 1);
+});
+
+test('removing a zero-quantity product triggers a review even at zero gross movement', async t => {
+  const a = await fixture(t, 'sku,stock\nA,0\nB,1');
+  const b = await fixture(t, 'sku,stock\nB,1\nC,0');
+  const result = await run([a, b, '--local']);
+  assert.equal(result.code, 2);
+  assert.equal(result.output.gross, '0');
+  assert.equal(result.output.added, 1);
+  assert.equal(result.output.removed, 1);
+  assert.deepEqual(result.output.reasons, ['removed_limit']);
+});
+
+test('larger local snapshots stay local and row and byte caps fail closed', async t => {
+  const rows = n => 'sku,stock\n' + Array.from({ length: n }, (_, i) => i + ',1').join('\n');
+  const a = await fixture(t, rows(50000));
+  const large = await run([a, a, '--local']);
+  assert.equal(large.code, 0);
+  assert.equal(large.output.unchanged, 50000);
+  let requests = 0;
+  const hosted = await run([a, a, '--send-public'], { request: () => { requests++; } });
+  assert.equal(hosted.code, 1);
+  assert.equal(requests, 0);
+  const b = await fixture(t, rows(50001));
+  assert.equal((await run([b, files[0], '--local'])).code, 1);
+  const c = await fixture(t, 'sku,stock\n' + 'x'.repeat(2 * 1024 * 1024) + ',0');
+  assert.equal((await run([c, files[0], '--local'])).code, 1);
+});
+
+test('hosted results must match the inputs, even when internally consistent', async () => {
+  for (const alterations of [
+    { before_total: '101', after_total: '101' },
+    { gross: '72', gains: '36', losses: '36' },
+    { changed: 1, unchanged: 2 },
+  ]) {
+    const result = await run(remote, {
+      token: '', request: async () => Response.json({ ...EXPECTED_RESULT, ...alterations }),
+    });
+    assert.equal(result.code, 1);
+    assert.equal(result.output.decision, 'error');
+  }
+});
+
+async function dailyDir(t) {
+  const work = await mkdtemp(join(dir, 'daily-'));
+  t.after(() => rm(work, { recursive: true, force: true }));
+  await writeFile(join(work, '2028-02-28.csv'), DEMO_INPUT.before);
+  await writeFile(join(work, '2028-02-29.csv'), DEMO_INPUT.after);
+  return work;
+}
+
+test('daily runner selects completed UTC dates, keeps private receipts and never overwrites one', async t => {
+  const work = await dailyDir(t);
+  const now = new Date('2028-03-01T00:01:00Z');
+  const review = await daily([work, ...options], now);
+  assert.deepEqual(review, { code: 2, output: {
+    checked_at: now.toISOString(), before: '2028-02-28', after: '2028-02-29',
+    decision: 'review', reasons: ['gross_limit', 'removed_limit'] } });
+  const history = join(work, 'history');
+  const [name] = await readdir(history);
+  const receipt = join(history, name);
+  assert.deepEqual(JSON.parse(await readFile(receipt, 'utf8')), review.output);
+  if (process.platform !== 'win32') {
+    assert.equal((await stat(receipt)).mode & 0o077, 0);
+    assert.equal((await stat(history)).mode & 0o077, 0);
+  }
+  const args = [work, '--max-gross', '70', '--max-removed', '1'];
+  assert.equal((await daily(args, now)).code, 1);
+  assert.deepEqual(JSON.parse(await readFile(receipt, 'utf8')), review.output);
+  const pass = await daily(args, new Date(now.getTime() + 1000));
+  assert.equal(pass.code, 0);
+  assert.equal(pass.output.decision, 'pass');
+  assert.equal((await readdir(history)).length, 2);
+});
+
+test('daily checks block missing or invalid days, upload flags and unavailable receipts', async t => {
+  const work = await dailyDir(t);
+  const now = new Date('2028-03-01T01:00:00Z');
+  assert.equal((await daily([work, '--send-public'], now)).code, 1);
+  assert.equal((await daily([work, '--', '--send-public'], now)).code, 1);
+  await writeFile(join(work, 'history'), 'occupied');
+  assert.equal((await daily([work, '--max-gross=70', '--max-removed=1'], now)).code, 1);
+  await rm(join(work, 'history'));
+  const absent = await daily([work], new Date('2028-03-02T01:00:00Z'));
+  assert.equal(absent.code, 1);
+  assert.equal(absent.output.decision, 'error');
+  await writeFile(join(work, '2028-02-29.csv'), 'sku,stock\nA12,private');
+  const invalid = await daily([work], now);
+  assert.equal(invalid.code, 1);
+  assert.equal((await readdir(join(work, 'history'))).length, 2);
+  assert.doesNotMatch(JSON.stringify(invalid.output), /A12|private|daily-/);
 });

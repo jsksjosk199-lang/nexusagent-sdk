@@ -1,0 +1,8 @@
+[
+  {"id":"planner","skill":"plan","reliability_bps":10000,"ask_micro":"500","floor_micro":"400","behavior":"normal"},
+  {"id":"rookie","skill":"csv_reconcile","reliability_bps":9100,"ask_micro":"700","floor_micro":"600","behavior":"normal"},
+  {"id":"premium","skill":"csv_reconcile","reliability_bps":9999,"ask_micro":"19000","floor_micro":"14000","behavior":"normal"},
+  {"id":"stale","skill":"csv_reconcile","reliability_bps":9600,"ask_micro":"8000","floor_micro":"7500","behavior":"wrong_total"},
+  {"id":"backup","skill":"csv_reconcile","reliability_bps":9700,"ask_micro":"13000","floor_micro":"10019","behavior":"normal"},
+  {"id":"steady","skill":"csv_reconcile","reliability_bps":9900,"ask_micro":"12500","floor_micro":"10019","behavior":"normal"}
+]

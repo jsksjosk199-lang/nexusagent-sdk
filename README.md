@@ -8,17 +8,19 @@
 
 [Run the free example over REST, MCP and A2A](https://www.nexusagent.link/developers?sample=reconcile&ref=github-sdk#check) · [Compare files locally](https://www.nexusagent.link/reconcile?ref=github-sdk) · [Preview a $199 one-time setup request](https://www.nexusagent.link/setup?ref=github-reconcile#brief)
 
+[Run a three-case pilot](examples/stock-watch/PILOT.md) to compare two reporting days in private. [Try the agent marketplace simulation](examples/agent-market) to see how a buyer chooses a provider, rejects an incorrect result and computes a simulated fee. No real payment occurs.
+
 ## Put a check in your reporting job
 
-Use Node.js 22 or newer from this repository. Both commands run once, default to offline validation and use no quota.
+Use Node.js 22 or newer from this repository. Both commands below run offline and use no quota.
 
 ```sh
-node examples/stock-watch/check.mjs examples/stock-watch/before.csv examples/stock-watch/after.csv --max-gross 10 --max-removed 0
+node examples/stock-watch/check.mjs examples/stock-watch/before.csv examples/stock-watch/after.csv --local --max-gross 10 --max-removed 0
 node examples/paid-batch/check.mjs
 ```
 
-- **[Daily stock check](examples/stock-watch)** validates two snapshots locally. For public data, add `--send-public` to evaluate movement for free. The example exits 2 for review. Raise the limits to 70 units and one removal to get exit 0.
-- **[Batch reports](examples/paid-batch)** validates up to eight small CSVs. Sending requires explicit authorization, a subscription key on your server, the send flag and public files. Check the receipt and each result before publishing.
+- **[Daily stock check](examples/stock-watch)** catches a missing SKU despite unchanged totals. The example deliberately exits 2 for review. Raise the limits to 70 units and one removal to get exit 0. [Schedule the private check](examples/stock-watch#run-daily-on-your-own-machine) to save a dated decision and hold a report on failure. Local mode accepts up to 2 MiB and 50,000 rows per CSV. The optional hosted check remains limited to 8,192 bytes per public CSV.
+- **[Batch reports](examples/paid-batch)** validate up to eight small CSVs. Sending requires explicit authorization, a subscription key on your server, the send flag and public files. Check the receipt and each result before publishing.
 
 [Optional client registration](https://www.nexusagent.link/agents#register) lets a recurring job count toward repeat use of one free tool. [Read the privacy and expiry details](docs/connect-agents.md#optional-client-registration).
 

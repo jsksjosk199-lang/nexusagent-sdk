@@ -1,0 +1,5 @@
+# Example user crontab only. Adjust absolute paths and host time before installing.
+# Schedule after both completed UTC dates have been written to a private directory.
+# This example logs locally. No messages are sent by cron.
+MAILTO=""
+0 6 * * * umask 077 && /usr/bin/node /opt/nexusagent-sdk/examples/stock-watch/daily.mjs /srv/nexus-stock --max-gross 10 --max-removed 0 >> /srv/nexus-stock/job.log 2>&1

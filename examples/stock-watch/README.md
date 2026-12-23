@@ -1,44 +1,70 @@
 # Check stock movement before publishing a report
 
-Use this command in the job that produces your daily stock snapshots. It checks two files once, prints one JSON object, then exits. Node.js 22+ is the only dependency. Run from the SDK repository root.
+Two exports each total 100 units. Product C05 disappears and D09 appears. Across all products, increases of 35 offset decreases of 35. A totals-only check misses 70 units of gross change.
 
-## Preview locally
+Use Node.js 22+ from the SDK repository root. No packages, account or credentials are needed.
+
+## Try it privately
 
 ```sh
-node examples/stock-watch/check.mjs examples/stock-watch/before.csv examples/stock-watch/after.csv --max-gross 10 --max-removed 0
+node examples/stock-watch/check.mjs examples/stock-watch/before.csv examples/stock-watch/after.csv --local --max-gross 10 --max-removed 0
 ```
 
-This validates the files and rules offline. Expect `{"decision":"preview","before_rows":4,"after_rows":4}`. A preview does not evaluate movement. For a complete local check with private files, use the [in-browser tool](https://www.nexusagent.link/reconcile).
+Expect exit 2 and a JSON decision of `review`. The gross movement exceeds 10 and one SKU disappeared. Rerun with `--max-gross 70 --max-removed 1` to see exit 0 and `pass` on the same files. The limits are inclusive and both default to zero. Set your operating rules before automating.
 
-## Evaluate public data
+`--local` computes exact signed decimal changes on the device. Its output includes aggregate quantities and counts. Treat them as private. To inspect individual SKUs, open the [local browser tool](https://www.nexusagent.link/reconcile). For a paid implementation, [preview a $199 setup request](https://www.nexusagent.link/setup?ref=github-reconcile#brief) using invented values only. The GitHub form is public.
 
-Only use `--send-public` with public or synthetic data you have permission to send. This sends both CSV files, including their IDs and measures, over HTTPS to `https://www.nexusagent.link/v1/reconcile` once. The command rejects redirects and times out after 20 seconds. No paid key is needed. If you opt in to [agent registration](https://www.nexusagent.link/agents#register), choose `csv_reconcile` over REST and supply the optional `NEXUS_AGENT_TOKEN` in your runner's secret store. The command only sends this token in the `X-Nexus-Agent-Token` header on an explicit hosted run.
+| Mode | Behavior | Limit per CSV |
+| --- | --- | --- |
+| No mode flag | Offline input validation only. Returns `preview`. | 8,192 bytes |
+| `--local` | Full comparison without network access | 2 MiB, 50,000 data rows |
+| `--send-public` | Send both public CSVs to NEXUS and verify the returned summary locally | 8,192 bytes |
+
+Choose only one mode. Use two-column UTF-8 files with a header and at least one record. Put each record on its own line. CSV quoting, doubled quotes and reordered columns work. Extra columns, blank IDs and duplicate IDs fail the check. The key (default `sku`) is an exact string, so `01` and `1` are distinct. The measure (default `stock`) accepts plain signed decimals with up to 24 whole and 12 fractional digits. Use `--key item --measure quantity` to select different headers.
+
+## Run daily on your own machine
+
+1. Export the last two completed **UTC** days into a private directory outside this repository. Use one file per day named `YYYY-MM-DD.csv`. For a run on January 3, 2027 UTC, supply `2027-01-01.csv` and `2027-01-02.csv`. Finish writing each file before the job starts, ideally by renaming a completed temporary file.
+2. Run the command below after export and before publication. Replace the directory with your actual path. The daily runner always compares locally and rejects upload flags.
+3. Only publish on exit 0 and `decision` equal to `pass`. Configure your scheduler to alert on nonzero exits. Validate source freshness separately. A correctly named file could still contain stale or incorrect data.
+
+```sh
+node examples/stock-watch/daily.mjs /srv/nexus-stock --max-gross 10 --max-removed 0
+```
+
+| Exit | JSON decision | Action |
+| --- | --- | --- |
+| 0 | pass | Continue if other publication checks pass. |
+| 2 | review | Hold the report and check changed SKUs. |
+| 1 | error | Hold the report and inspect dates, inputs and receipt permissions. |
+| 0 | preview | Input validation only. Keep publication on hold. Only the single-check CLI can return this. |
+
+The daily job prints one JSON summary to stdout and a concise **HOLD** alert to stderr on review or error. It saves a new file in the input directory's `history/` folder for each check, including failed comparisons when writable. Receipts contain the UTC timestamp, two dates, decision and reason codes or a generic error. They omit stock totals, IDs, file paths and input rows. The job refuses to overwrite a receipt and fails closed if it cannot record the check. Use an owner-only directory. On Unix the runner creates the history directory with mode 0700 and the files with mode 0600. Apply private access controls on Windows. Rotate receipts and logs according to your retention policy.
+
+[Example cron entry](schedule.cron) runs at 06:00 in the host time zone. Adapt it to your environment. Cron records alerts in a private local log in this example. It sends no messages. For an existing CI job, this optional shell step writes only the decision category to its job summary and preserves the exit code. Check who can view the summary first. Keep private input on a trusted runner outside the repository.
+
+```sh
+status=0
+node examples/stock-watch/daily.mjs /srv/nexus-stock --max-gross 10 --max-removed 0 >/dev/null 2>&1 || status=$?
+case "$status" in
+  0) decision=PASS ;;
+  2) decision='HOLD for review' ;;
+  *) decision='HOLD on error' ;;
+esac
+printf 'NEXUS Stock Watch | %s\n' "$decision" >> "$GITHUB_STEP_SUMMARY" || exit 1
+exit "$status"
+```
+
+The tools run once. They do not install a schedule, rotate stock files, update inventory or publish reports.
+
+## Optional hosted check for public samples
+
+Use `--send-public` only with public or synthetic data you have permission to send. It transmits both files, including their IDs and measures, to `https://www.nexusagent.link/v1/reconcile` once over HTTPS. The client rejects redirects and times out after 20 seconds. It independently computes the expected counts, totals, changes and decision from the inputs. An inconsistent response blocks publication.
 
 ```sh
 node examples/stock-watch/check.mjs examples/stock-watch/before.csv examples/stock-watch/after.csv --max-gross 10 --max-removed 0 --send-public
 ```
 
-The sample totals stay at 100. Gains and losses of 35 each mean 70 units moved and one SKU disappeared. Expect exit 2 with `decision: "review"` and both `gross_limit` and `removed_limit`. With `--max-gross 70 --max-removed 1`, expect exit 0 with `decision: "pass"`. Only values above a limit trigger review. Both limits default to zero.
+The free endpoint needs no paid key. To measure repeat usage on your own public jobs, optionally [register a client](https://www.nexusagent.link/agents#register) for `csv_reconcile` over REST and store `NEXUS_AGENT_TOKEN` in your runner's secret store. Only an explicit hosted run sends the token in the `X-Nexus-Agent-Token` header. An `attribution` value of `unmatched` means the service could not match the optional token. Check its scope, expiry and storage mode. Bundled examples and local runs do not earn activity credit.
 
-An `attribution` value of `unmatched` means the service could not match your optional token. Check its scope, expiry and storage mode before the next run. The reconciliation result stands. The bundled examples do not earn activity credit.
-
-## Use in a scheduled job
-
-For example, an existing 06:00 daily job could run the following after producing both files. Use fresh snapshots from the same source and period boundary. The command cannot detect stale exports or validate source facts.
-
-```sh
-node examples/stock-watch/check.mjs snapshots/yesterday.csv snapshots/today.csv --key sku --measure stock --max-gross 10 --max-removed 0 --send-public
-```
-
-| Exit | JSON decision | What the job should do |
-| --- | --- | --- |
-| 0 | preview | Verify the job configuration. Keep publication on hold. |
-| 0 | pass | Continue if the remaining publication checks pass. |
-| 2 | review | Hold the report and inspect the changed SKUs locally. |
-| 1 | error | Hold the report and investigate inputs, connectivity or service errors. |
-
-Check both the exit status and the decision before continuing. The command never schedules itself, updates inventory, publishes a report or rotates the baseline.
-
-Use two-column UTF-8 files up to 8,192 bytes each, one record per line. Header order can differ. The ID column (default `sku`) must contain unique, nonblank strings. The measure (default `stock`) takes plain signed decimals with up to 24 whole digits and 12 fractional digits. CSV quotes and escaped double quotes are supported. To minimize accidental disclosure the command rejects additional columns.
-
-Run `node --test examples/stock-watch/check.test.mjs` for offline tests using simulated responses. See the [fixed three-protocol example](../reconcile) for REST, MCP and A2A request comparisons.
+Run `node --test examples/stock-watch/check.test.mjs` for offline tests. See the [three-protocol example](../reconcile) for REST, MCP and A2A comparisons.
