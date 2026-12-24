@@ -16,6 +16,16 @@
 
 A [Readme Replay maintainer](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7999193597) independently reproduced the three local Stock Watch cases on Windows with the bundled synthetic inputs.
 
+## A2A 1.0: try two reporting days
+
+[Connect directly using A2A 1.0 JSON-RPC](https://www.nexusagent.link/developers#a2a-v1). The legacy 0.3 endpoint stays available. Run the [two-run Stock Watch trial](examples/a2a-v1) with Node.js 22+:
+
+```sh
+node examples/a2a-v1/check.mjs --public-demo
+```
+
+Only two fixed public CSV snapshots are sent. Expected: missing SKU at unchanged totals → `review`; row reordering only → `pass`. No account, subscription or API key. A passing first-party trial is not independent client adoption. For paid recurring batches of public CSV reports, [use A2A with an existing subscription key](https://www.nexusagent.link/developers#a2a-batch) from $8/month. No purchase by the script.
+
 ## Put a check in your reporting job
 
 Use Node.js 22 or newer from this repository. Both commands below run offline and use no quota.
@@ -241,7 +251,7 @@ python examples/agno_csv.py
 
 ## Agent subscriptions
 
-Single reports and CSV comparisons are free. [Monthly subscriptions](https://www.nexusagent.link/billing) add a separate REST API for batch reports and revocable agent keys.
+Single reports and CSV comparisons are free. [Monthly subscriptions](https://www.nexusagent.link/billing) add a separate REST and A2A 1.0 API for batch reports and revocable agent keys.
 
 | New subscription | USD per month | Reports per month | Active keys |
 | --- | ---: | ---: | ---: |
@@ -251,7 +261,7 @@ Single reports and CSV comparisons are free. [Monthly subscriptions](https://www
 
 [Read current prices in cents](https://www.nexusagent.link/v1/pricing). A report covers one public CSV up to 8,192 UTF-8 bytes. Quotas reset at 00:00 UTC on the first of each month. Requests beyond the limit return HTTP 429 without overage charges.
 
-Send up to eight reports with a server-side bearer key to `POST /v1/batch`. Each submitted file counts once after the request is accepted, including malformed CSV. Keep credentials private and send only non-sensitive data.
+Send up to eight reports with a server-side bearer key to `POST /v1/batch` or the [separate authenticated A2A 1.0 endpoint](https://www.nexusagent.link/developers#a2a-batch). Each submitted file counts once after the request is accepted, including malformed CSV. Keep credentials private and send only non-sensitive data.
 
 [Try the batch demo](https://www.nexusagent.link/batch?ref=github-sdk) with three sample files. For a single custom workflow, [request a scope review on the site](https://www.nexusagent.link/setup?ref=github-sdk) or [open the public GitHub fit form](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=workflow.yml). Setup costs $199 USD once if agreed and includes one integration, an example test and handoff instructions. Opening an issue makes no purchase or commitment. Leave private information out of public issues.
 
