@@ -1,0 +1,76 @@
+# Check the three local pilot cases on trusted updates to main.
+# Example reviewed at 7c738b414db59f72e1356e3870a21edcb35861ce.
+# Future commits must be trusted, including scripts the example calls.
+# Run only reviewed code. Keep secrets and fork PR triggers out of this job.
+name: Stock Watch pilot
+
+on:
+  push:
+    branches:
+      - "main"
+
+permissions:
+  contents: read
+
+jobs:
+  quickstart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: jsksjosk199-lang/readme-replay@7f14c41b935c367214a11dfcf3aeaae3a51633a9
+        id: replay
+        with:
+          ref: ${{ github.sha }}
+          digest: "37f9db312bbfee31c08b9914dc6c101d3e215a4bb80ce223b0aae0a50346cb70"
+          doc: "examples/stock-watch/PILOT.md"
+          heading: "Three checks before connecting a real report"
+          block: "1"
+          min-node-passes: "3"
+          timeout: "60"
+          github-repo: ${{ github.repository }}
+      - name: Require all three named pilot cases
+        shell: bash
+        run: |
+          node - <<'NODE'
+          const { run } = require('node:test')
+          const { resolve } = require('node:path')
+          const file = resolve('examples/stock-watch/pilot.test.mjs')
+          const required = new Map([
+            ['ignore harmless row and column reordering', 0],
+            ['one missing SKU at limits 10 and 0 returns review', 0],
+            ['one missing SKU at limits 70 and 1 returns pass', 0],
+          ])
+          process.exitCode = 1
+          let complete = false, invalid = false
+          const stream = run({ files: [file] })
+          stream.on('data', ({ type, data }) => {
+            if (type === 'test:summary' && !data.file) complete = data.success === true
+            if (type === 'test:fail') invalid = true
+            if (type !== 'test:pass' || !required.has(data.name)) return
+            if (data.file !== file || data.nesting !== 0 || data.details?.type !== 'test'
+                || (data.skip ?? false) !== false || (data.todo ?? false) !== false) {
+              invalid = true
+              return
+            }
+            required.set(data.name, required.get(data.name) + 1)
+          })
+          stream.on('end', () => {
+            for (const [name, count] of required) {
+              console.log(name + ' — completed passes: ' + count)
+              if (count !== 1) invalid = true
+            }
+            if (complete && !invalid) process.exitCode = 0
+          })
+          NODE
