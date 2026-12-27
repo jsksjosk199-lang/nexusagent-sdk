@@ -9,7 +9,9 @@
 
 [Run the free example over REST, MCP and A2A](https://www.nexusagent.link/developers?sample=reconcile&ref=github-sdk#check) · [Compare files locally](https://www.nexusagent.link/reconcile?ref=github-sdk) · [Preview a $199 one-time setup request](https://www.nexusagent.link/setup?ref=github-reconcile#brief)
 
-[Run a three-case pilot](examples/stock-watch/PILOT.md) to compare two reporting days in private. [Try the agent marketplace simulation](examples/agent-market) to see how a buyer chooses a provider, rejects an incorrect result and computes a simulated fee. No real payment occurs.
+[Run a three-case pilot](examples/stock-watch/PILOT.md) to compare two reporting days in private. [Try Stock Watch Replay](https://www.nexusagent.link/stock-watch) or [preview new limits locally](examples/stock-watch/REPLAY.md) across up to 31 daily comparisons. See which reports would gain or lose a hold before changing the rules.
+
+[Try the agent marketplace simulation](examples/agent-market) to see how a buyer chooses a provider, rejects an incorrect result and computes a simulated fee. No real payment occurs.
 
 [Compare Shopify inventory by location](https://www.nexusagent.link/shopify-inventory?ref=github-sdk) in your browser. Requires two All states exports with SKU, Location and On hand (current). This independent checker uses local files and has no store connection.
 

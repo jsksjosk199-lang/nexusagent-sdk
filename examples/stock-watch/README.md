@@ -22,6 +22,10 @@ Expect exit 2 and a JSON decision of `review`. The gross movement exceeds 10 and
 
 Choose only one mode. Use two-column UTF-8 files with a header and at least one record. Put each record on its own line. CSV quoting, doubled quotes and reordered columns work. Extra columns, blank IDs and duplicate IDs fail the check. The key (default `sku`) is an exact string, so `01` and `1` are distinct. The measure (default `stock`) accepts plain signed decimals with up to 24 whole and 12 fractional digits. Use `--key item --measure quantity` to select different headers.
 
+## Preview different limits
+
+[Compare current and proposed rules](REPLAY.md) on the same exports. Use a standalone offline browser file, a one-off command or a daily preview. A proposed pass cannot override a current hold.
+
 ## Run daily on your own machine
 
 1. Export the last two completed **UTC** days into a private directory outside this repository. Use one file per day named `YYYY-MM-DD.csv`. For a run on January 3, 2027 UTC, supply `2027-01-01.csv` and `2027-01-02.csv`. Finish writing each file before the job starts, ideally by renaming a completed temporary file.
@@ -39,7 +43,7 @@ node examples/stock-watch/daily.mjs /srv/nexus-stock --max-gross 10 --max-remove
 | 1 | error | Hold the report and inspect dates, inputs and receipt permissions. |
 | 0 | preview | Input validation only. Keep publication on hold. Only the single-check CLI can return this. |
 
-The daily job prints one JSON summary to stdout and a concise **HOLD** alert to stderr on review or error. It saves a new file in the input directory's `history/` folder for each check, including failed comparisons when writable. Receipts contain the UTC timestamp, two dates, decision and reason codes or a generic error. They omit stock totals, IDs, file paths and input rows. The job refuses to overwrite a receipt and fails closed if it cannot record the check. Use an owner-only directory. On Unix the runner creates the history directory with mode 0700 and the files with mode 0600. Apply private access controls on Windows. Rotate receipts and logs according to your retention policy.
+The daily job prints one JSON summary to stdout and a concise **HOLD** alert to stderr on review or error. It saves a new file in the input directory's `history/` folder for each check, including failed comparisons when writable. By default, receipts contain the UTC timestamp, two dates, decision and reason codes or a generic error. They omit stock totals, IDs, file paths and input rows. The job refuses to overwrite a receipt and fails closed if it cannot record the check. Use an owner-only directory. On Unix the runner creates the history directory with mode 0700 and the files with mode 0600. Apply private access controls on Windows. Rotate receipts and logs according to your retention policy.
 
 [Example cron entry](schedule.cron) runs at 06:00 in the host time zone. Adapt it to your environment. Cron records alerts in a private local log in this example. It sends no messages. For an existing CI job, this optional shell step writes only the decision category to its job summary and preserves the exit code. Check who can view the summary first. Keep private input on a trusted runner outside the repository.
 
