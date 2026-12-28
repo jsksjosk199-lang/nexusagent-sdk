@@ -21,6 +21,14 @@ The script reads the [A2A 1.0 card](https://www.nexusagent.link/a2a/v1/.well-kno
 
 The hosted tool checks public CSVs up to 8192 UTF-8 bytes each. A calculation cannot establish source accuracy or freshness. For private stock data, use the [local Stock Watch example](../stock-watch). An absent product drives review with the example's zero-removal policy; merely reordering rows does not. Decide the limits with your operator and hold the scheduled report when review is required.
 
+## If the run stops
+
+The command stops at the first failure and never retries. It prints a single `STOP` line with the stage (`card`, `missing-sku`, or `reordered`), HTTP status if received, a short error category, UTC time and Node version. Only share this line if appropriate. Keep private logs, certificates, network details and credentials out of public issues.
+
+- `http: null` means the checker received no HTTP response for that step. A timeout or connection reset alone cannot identify the cause. Keep TLS verification enabled. For a certificate error, check the system clock and use the trusted certificate configuration approved by your network operator.
+- An HTTP status of 200 with `UNEXPECTED_RESPONSE` or `INVALID_JSON` means the checker could not validate the response. Hold the handoff.
+- If permission covers one run, do not preflight the URL or repeat the command. A missing response does not establish that the server never received the request.
+
 ## From trial to recurring work
 
 - [Free A2A 1.0 guide](https://www.nexusagent.link/developers#a2a-v1): direct message results, no persisted tasks, streaming or push notifications. Existing A2A 0.3 clients use the original `/a2a` endpoint.
