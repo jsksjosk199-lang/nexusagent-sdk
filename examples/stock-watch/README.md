@@ -12,7 +12,9 @@ node examples/stock-watch/check.mjs examples/stock-watch/before.csv examples/sto
 
 Expect exit 2 and a JSON decision of `review`. The gross movement exceeds 10 and one SKU disappeared. Rerun with `--max-gross 70 --max-removed 1` to see exit 0 and `pass` on the same files. The limits are inclusive and both default to zero. Set your operating rules before automating.
 
-`--local` computes exact signed decimal changes on the device. Its output includes aggregate quantities and counts. Treat them as private. To inspect individual SKUs, open the [local browser tool](https://www.nexusagent.link/reconcile). For a paid implementation, [preview a $199 setup request](https://www.nexusagent.link/setup?ref=github-reconcile#brief) using invented values only. The GitHub form is public.
+`--local` computes exact signed decimal changes on the device. Its output includes aggregate quantities and counts. Treat them as private. To inspect individual SKUs, open the [local browser tool](https://www.nexusagent.link/reconcile).
+
+Run this check yourself for free or [request a $99 one-time setup](https://www.nexusagent.link/setup?offer=watchdog&ref=github-reconcile) for one standard stock CSV check, thresholds, a test and handoff instructions. For custom workflows or ongoing reviews, [compare services](../../README.md#inventory-setup-and-monitoring). Use only invented examples for the free scope review.
 
 | Mode | Behavior | Limit per CSV |
 | --- | --- | --- |

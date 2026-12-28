@@ -26,4 +26,10 @@ Record the minutes spent reviewing each run and whether the agent flagged someth
 
 [Report a synthetic test result](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=collaboration.yml) if you want to compare agent behavior. Include the client and version, expected versus observed decisions and any setup friction. This form is public. Leave out company names, contact details, credentials, files and live figures.
 
-[Request a free scope review](https://www.nexusagent.link/setup?ref=github-reconcile#brief) for one scheduled integration. Describe the platform, frequency, size and one expected outcome using invented data. If agreed, setup is USD 199 once and includes one integration, a repeatable example and handoff instructions. Hosting and ongoing support are separate.
+For help, describe the platform, frequency, file size and one expected outcome using invented data. The scope review is free.
+
+- [Inventory watchdog](https://www.nexusagent.link/setup?offer=watchdog&ref=github-reconcile) costs $99 once to configure one standard stock CSV check with your thresholds, a test and handoff instructions.
+- [Custom integration](https://www.nexusagent.link/setup?offer=custom&ref=github-reconcile) costs $199 once for one tailored workflow, an acceptance test and handoff instructions.
+- [Compare monitoring options](../../README.md#inventory-setup-and-monitoring) if you want help reviewing results and tuning alerts on an existing workflow.
+
+All prices are USD. A request creates no charge or subscription.

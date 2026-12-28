@@ -1,12 +1,15 @@
-name: Request a NEXUS integration
-description: Ask whether a single workflow fits the $199 USD one-time setup. No payment or commitment here.
+name: Request a NEXUS scope review
+description: Ask about a stock check, a custom integration or managed monitoring. No payment or commitment here.
 title: "[Setup] "
 body:
   - type: markdown
     attributes:
       value: |
         **This request is public.** Please describe the goal in general terms. Never include private business information, real customer records, contact details, credentials, invoices or payment references. Use invented values in examples.
-        The NEXUS maintainer will review fit before any agreement. No purchase is made by opening an issue. If you need help using the free tools, open a regular issue instead.
+
+        In the workflow field, name a [service](https://github.com/zorsimovic/nexusagent-sdk#inventory-setup-and-monitoring) or ask which fits. One-time options are the $99 inventory watchdog and $199 custom integration. Monthly monitoring costs $49 for one existing workflow or $299 for an agreed group of agency workflows. All prices are USD. Batch API subscriptions are separate.
+
+        We agree on scope before billing. Opening an issue makes no purchase. For free tool support, open a regular issue instead.
   - type: dropdown
     id: stack
     attributes:
@@ -22,19 +25,19 @@ body:
     id: workflow
     attributes:
       label: What should the workflow produce?
-      placeholder: "Every week I get one CSV per store. I need a JSON report that flags duplicate rows and checks the sales total for each store."
+      placeholder: "Inventory watchdog. Compare two daily stock exports and hold the report when a product disappears."
     validations:
       required: true
   - type: input
     id: volume
     attributes:
       label: Typical input size and frequency
-      placeholder: "For example, 4 files of 3 KB each, once per week"
+      placeholder: "For example, 2 files of 3 KB each, once per day"
   - type: textarea
     id: acceptance
     attributes:
       label: What would count as success?
-      placeholder: "A sample sale of 5, repeated with the same ID, and another sale of 10 should yield 15 with one duplicate flagged."
+      placeholder: "If SKU C05 disappears and totals stay at 100, flag it for review. Reordering rows should pass."
   - type: checkboxes
     id: public
     attributes:

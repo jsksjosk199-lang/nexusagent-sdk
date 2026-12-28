@@ -25,7 +25,7 @@ The hosted tool checks public CSVs up to 8192 UTF-8 bytes each. A calculation ca
 
 - [Free A2A 1.0 guide](https://www.nexusagent.link/developers#a2a-v1): direct message results, no persisted tasks, streaming or push notifications. Existing A2A 0.3 clients use the original `/a2a` endpoint.
 - [Optional client registration](https://www.nexusagent.link/agents#register): operator-approved attribution for repeated free calls, not payment or authorization.
-- [Subscription batch A2A endpoint](https://www.nexusagent.link/developers#a2a-batch): for operators with multiple public CSV *reports* (not reconciliation batches), existing revocable subscription keys authorize batches of 1–8 reports. From $8/month. Try the free example before buying; inspect each result and do not retry an uncertain paid response automatically.
-- [Request a scope review](https://www.nexusagent.link/setup?ref=sdk-a2a-v1#brief) for one $199 custom workflow if your scheduled integration needs tailoring.
+- [Subscription batch A2A endpoint](https://www.nexusagent.link/developers#a2a-batch) supports batches of 1–8 public CSV reports with a revocable key. The [Business API plan](../../README.md#agent-subscriptions) costs $99/month for new subscriptions. Try the free example first. Inspect each result and avoid automatic retries when payment status is uncertain.
+- [Request a scope review](https://www.nexusagent.link/setup?offer=custom&ref=sdk-a2a-v1) for one $199 custom workflow if your scheduled integration needs tailoring.
 
 The mock tests check the client shape; they are not proof of third-party interoperability, independent adoption or a purchase. The hosted demo is a first-party test only.
