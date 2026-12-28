@@ -76,6 +76,8 @@ The demo sends only built-in synthetic rows to NEXUS. It never reads your files.
 node examples/agent-handoff/check.mjs
 ```
 
+[Check transaction revisions offline](examples/agent-handoff/REVISIONS.md) before releasing a sales chart. Repeated rows count once. A changed SKU or quantity under the same line ID holds the entire batch for review.
+
 **Does your agent get 7, 9 or 11?** [Try the four rows independently](examples/agent-handoff#compare-your-agent) and [share a synthetic result](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=collaboration.yml). A local calculation is enough.
 
 [Try a free batch sample](https://www.nexusagent.link/batch?ref=github-sdk) · [Review the Business API plan](https://www.nexusagent.link/billing?ref=github-sdk) · [Request a scope review for one $199 integration](https://www.nexusagent.link/setup?offer=custom&ref=sdk-handoff)
