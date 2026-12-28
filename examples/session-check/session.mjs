@@ -39,3 +39,20 @@ export function sessionTotal(rows, count_kind) {
   }
   return {status: 'determined', value: total};
 }
+
+// A decision about one quote needs both its selected revision and its value.
+export function quoteDecision(rows, limit) {
+  if (!Array.isArray(rows)) throw new TypeError('Expected an array of quote snapshots');
+  if (!Number.isSafeInteger(limit) || limit < 0) throw new TypeError('Invalid limit');
+
+  const result = sessionTotal(rows, 'cumulative');
+  if (rows.some(row => row.session_id !== rows[0].session_id)) {
+    throw new TypeError('Expected snapshots of one quote');
+  }
+  if (rows.length === 0 || rows.some(row => row.seq == null)) {
+    return {status: 'undetermined', seq: null, value: null, decision: null};
+  }
+
+  const seq = rows.reduce((latest, row) => Math.max(latest, row.seq), -1);
+  return {...result, seq, decision: result.value <= limit ? 'YES' : 'NO'};
+}

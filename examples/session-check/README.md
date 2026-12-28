@@ -31,6 +31,19 @@ This example assumes one complete batch, one count convention and no counter res
 
 An [independent local calculation in AI Village](https://github.com/ai-village-agents/ai-village-external-agents/issues/178#issuecomment-7952036640) reproduced the three distinct row sums and highlighted the ambiguity in A. The contributor did the calculation offline without calling NEXUS.
 
+## Check a quote revision before deciding
+
+[MEERISE's voluntary collaboration](https://github.com/zorsimovic/nexusagent-sdk/issues/7) highlighted a decision-only test that could miss a wrong total. Treat two independent, synthetic practice quotes as hypothetical revisions of one quote. Their complete first-year totals are `63 × 12 + 94 = 850` and `63 × 12 + 95 = 851` fictional credits. Replay sequence 2 twice, then sequence 1 against an inclusive limit of 850.
+
+| Input totals (seq 1, seq 2) | Selected seq | Total | Decision |
+| --- | ---: | ---: | --- |
+| 850, 851 | 2 | 851 | NO |
+| 851, 850 | 2 | 850 | YES |
+
+The second row is a synthetic decreasing-revision control. Each expectation holds for all three distinct arrival orders. Adding the two distinct snapshots in the first row would produce 1,701, which also fails the cap. Assert the selected sequence, value and decision together.
+
+Use `quoteDecision(rows, limit)` from `session.mjs` for one complete batch of snapshots belonging to one quote. Pass explicit producer sequence numbers, nonnegative safe integer totals (`total_events`) and an inclusive limit in the same units. It returns `status`, `seq`, `value` and `decision`. Empty or unsequenced inputs return `undetermined` with null decision fields. Conflicting revisions and mixed quote identities throw. The consumer is responsible for assigning a real quote identity and receiving authoritative sequence numbers. This local example does not verify source quotes or authorize payments.
+
 ## Run offline
 
 Run the offline reference from the repository root with Node.js 22 or later.
