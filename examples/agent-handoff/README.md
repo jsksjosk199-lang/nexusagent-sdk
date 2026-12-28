@@ -10,7 +10,9 @@ line-002,SKU-A,2
 line-003,SKU-B,5
 ```
 
-Counting each line ID once gives 2 + 2 + 5. Dropping the ID before deduplication would also lose the legitimate second sale and give 7. The example removes only identical rows and checks all column totals before producing JSON for a reporting agent.
+Counting each line ID once gives 2 + 2 + 5. Dropping the ID before deduplication would also lose the legitimate second sale and give 7. The original offline command validates a saved report against fixed expectations. It does not read the rows.
+
+[Check transaction revisions offline](REVISIONS.md) to inspect the CSV itself. The new command removes exact repeats, keeps distinct IDs and withholds the entire handoff when an ID has conflicting versions.
 
 ## Compare your agent
 
