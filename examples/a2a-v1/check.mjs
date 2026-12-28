@@ -34,11 +34,57 @@ export async function trial(fetcher=fetch){
  return results;
 }
 
+// Only emit fixed labels, numeric HTTP statuses and known runtime error codes.
+// Never copy a server message, response body, certificate or proxy URL into a public issue.
+const safeCodes=new Set([
+ 'CERT_HAS_EXPIRED','CERT_NOT_YET_VALID','CERT_UNTRUSTED','CERT_REVOKED',
+ 'UNABLE_TO_VERIFY_LEAF_SIGNATURE','UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
+ 'DEPTH_ZERO_SELF_SIGNED_CERT','SELF_SIGNED_CERT_IN_CHAIN','ERR_TLS_CERT_ALTNAME_INVALID',
+ 'ERR_SSL_WRONG_VERSION_NUMBER','ERR_TLS_HANDSHAKE_TIMEOUT','ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION',
+ 'ENOTFOUND','EAI_AGAIN','ECONNRESET','ECONNREFUSED','ETIMEDOUT','ENETUNREACH',
+ 'EHOSTUNREACH','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_SOCKET'
+]);
+
+function category(error,status){
+ if(status!==null&&status!==200)return 'HTTP_STATUS';
+ if(error?.name==='TimeoutError')return 'TIMEOUT';
+ for(const code of [error?.cause?.code,error?.code]){
+  if(safeCodes.has(code))return code;
+  if(typeof code==='string'&&/^ERR_(SSL|TLS)_/.test(code))return 'TLS_ERROR';
+ }
+ if(status===null)return 'REQUEST_FAILED';
+ return error instanceof SyntaxError?'INVALID_JSON':'UNEXPECTED_RESPONSE';
+}
+
+// Keep trial()'s original throwing API. This reporting wrapper adds no requests or retries.
+export async function runDemo(fetcher=fetch){
+ const stages=['card','missing-sku','reordered'];
+ let step=-1,status=null;
+ try{
+  const results=await trial(async(url,options)=>{
+   step++;
+   status=null;
+   const response=await fetcher(url,options);
+   if(Number.isInteger(response.status)&&response.status>=100&&response.status<=599)status=response.status;
+   return response;
+  });
+  return {ok:true,results};
+ }catch(error){
+  return {ok:false,stage:stages[step]??'setup',http:status,reason:category(error,status),
+   utc:new Date().toISOString(),node:process.version};
+ }
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(process.argv.length!==3||process.argv[2]!=='--public-demo'){
   console.log('Offline: no data sent. Run with --public-demo to send only two fixed synthetic cases to NEXUS.');
  }else{
-  try{for(const row of await trial())console.log('PASS',JSON.stringify(row));}
-  catch{console.error('FAIL: discovery, network or expected output did not match. No paid request was made.');process.exitCode=1;}
+  const outcome=await runDemo();
+  if(outcome.ok){
+   for(const row of outcome.results)console.log('PASS',JSON.stringify(row));
+  }else{
+   console.error('STOP',JSON.stringify(outcome));
+   process.exitCode=1;
+  }
  }
 }
