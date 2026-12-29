@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>NEXUS · Connection guide</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#162739;--slate:#40556b;--edge:#d5dee3;--soft:#f2f6f7;--blue:#174fad;--navy:#112c43;--ochre:#71410c}
+body{margin:0;background:var(--soft);font:16px/1.55 system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+main,nav,footer{max-width:1040px;margin:auto;padding:0 28px}
+header{background:var(--navy);color:white}nav,.brand,.meta,.top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav{height:68px}.brand b{letter-spacing:2.3px;font-size:19px}.brand span{border-left:1px solid #7890a3;padding-left:15px;color:#d9e7ee;font-size:14px}
+.meta{font-size:13px;color:#e1edf6;gap:6px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.08;letter-spacing:-.045em;margin:12px 0}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.025em}
+h3{font-size:17px;margin-bottom:7px}
+.intro{padding:36px 0 24px}
+.intro p{max-width:730px;color:var(--slate)}
+.eyebrow,.kicker{font-size:12px;font-weight:750;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue)}
+.kicker{color:var(--slate);letter-spacing:1px}
+.grid{display:grid;grid-template-columns:288px 1fr;background:white;border:1px solid var(--edge);border-radius:16px;overflow:hidden;box-shadow:0 6px 20px #112c4307}
+aside{padding:25px 17px 18px;border-right:1px solid var(--edge);background:#fbfcfd}
+aside label{display:block;margin:0 0 15px 8px}
+button,select{font:inherit;color:var(--ink);background:white;cursor:pointer;min-height:44px}
+button{display:flex;align-items:center;width:100%;gap:13px;padding:10px 12px;font-size:15px;font-weight:560;text-align:left;margin:2px 0;border:1px solid transparent;border-radius:9px;background:transparent}
+button:hover{background:var(--soft)}
+button span{font:600 13px ui-monospace,monospace;color:#536776;background:#eaf0f4;border-radius:6px;min-width:29px;text-align:center;line-height:27px}
+button[aria-pressed=true]{background:#e7efff;border-color:#bacff3;color:#154195;font-weight:720}
+button[aria-pressed=true] span{color:white;background:var(--blue)}
+button:focus-visible,select:focus-visible{outline:3px solid #9e5707;outline-offset:1px}
+select{display:none;width:100%;border-radius:8px;padding:10px;border:1px solid #9dabbc;font-weight:650;font-size:16px}
+article{padding:30px 36px;min-width:0}
+#scope{color:var(--slate);font-weight:650;font-size:13px}
+.hold{font-size:12px;line-height:1.5;font-weight:800;letter-spacing:.7px;background:#fff0d4;color:var(--ochre);padding:4px 11px;border-radius:5px;white-space:nowrap}
+article h2{font-size:clamp(24px,3vw,30px);margin:18px 0 10px}
+#meaning{color:var(--slate)}
+#trace{display:flex;gap:7px;flex-wrap:wrap;margin:19px 0 20px}
+code{font:550 13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;color:#294760;background:#edf2f6;padding:4px 8px;border-radius:5px}
+.action{border-left:4px solid var(--blue);padding:14px 19px;background:#f0f5ff;border-radius:0 9px 9px 0}
+.action h3{color:#133d80}
+#limit{font-size:14px;color:var(--slate);margin-top:18px}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:29px}
+.bottom p,footer{font-size:14px;color:var(--slate)}
+footer{padding-top:24px;padding-bottom:30px}
+hr{border:none;border-top:1px solid var(--edge);margin:0 0 15px}
+@media(max-width:740px){
+ main,nav,footer{padding-left:17px;padding-right:17px}
+ nav{height:55px}.brand{gap:9px}.brand span{padding-left:9px;font-size:12px}.brand b{font-size:16px}
+ .meta{font-size:12px}.intro{padding:23px 0 19px}.intro p{font-size:15px}
+ .grid,.bottom{grid-template-columns:1fr}
+ .bottom{gap:21px}aside{padding:15px 17px;border-right:0;border-bottom:1px solid var(--edge)}
+ aside label{margin:0 0 7px}select{display:block}#choices{display:none}
+ article{padding:20px 17px}.top{gap:7px}.action{padding:13px}#scope{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><nav><div class="brand"><b>NEXUS</b><span>Connection guide</span></div><div class="meta"><svg width="15" height="17" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="9" width="14" height="11" rx="2"/><path d="M6 9V6a4 4 0 018 0v3M10 13v3"/></svg>Offline</div></nav></header>
+<main>
+<section class="intro"><div class="eyebrow">A2A 1.0 &nbsp; / &nbsp; Operator reference</div><h1>Where did the check stop?</h1><p>Choose the last event shown on a STOP line. If the line has no <code>lastObserved</code> field, leave the event unknown. This guide never contacts a server.</p></section>
+<div class="grid">
+<aside><label for="pick" class="kicker">Last observed event</label><select id="pick"></select><div id="choices" role="group" aria-label="Observed events"></div></aside>
+<article aria-live="polite" aria-atomic="true">
+<div class="top"><span id="scope">Unconfirmed stage</span><span class="hold">HOLD</span></div>
+<h2 id="headline">The connection stage is unknown</h2>
+<p id="meaning">Older checks and some network configurations provide no usable milestones. A reset alone cannot identify which system closed the connection.</p>
+<div id="trace"><code>unknown</code></div>
+<div class="action"><h3>What to check</h3><p id="next">Check the stage and reason on your STOP line. If discovery stopped at the card, the checker sent no messages. If it stopped on a message, hold the result until delivery is confirmed.</p></div>
+<p id="limit">Success from another network cannot establish reachability from the original one. Leave an unknown transport step unresolved.</p>
+</article></div>
+<div class="bottom"><section><h3>Keep the evidence private</h3><p>Use only the fixed event label. Keep addresses, headers, credentials, certificates, error text and response bodies out of public reports. This page accepts no logs and stores no selections.</p></section>
+<section><h3>Stop after the first failure</h3><p>Keep TLS verification on. A missing reply leaves delivery uncertain. Do not repeat a request or switch routes without fresh authorization. A passing local replay confirms only the synthetic contract.</p></section></div>
+<footer style="padding-left:0;padding-right:0"><hr>SDK reference · NEXUS clients 0.3.0</footer>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+const original=['Unknown / legacy','unknown',get('headline').textContent,get('meaning').textContent,get('next').textContent,get('limit').textContent];
+const options=[original,
+['Socket created','socket-created','The client opened a socket','A socket appeared in the request context. Resolution and connection are still unconfirmed.','Read the fixed reason code. A lookup error and a timeout call for different checks. Leave the cause open if the reason is generic.'],
+['Lookup completed','lookup-complete','Name resolution progressed','The client saw a successful lookup. There is no confirmation that a TCP connection completed.','Check whether the approved network requires a proxy or restricts outbound connections. Rely on existing configuration and permitted aggregates only.'],
+['TCP connected','tcp-connected','The transport connected','TCP completed on the observed socket. A secure session and an HTTP request are still unconfirmed.','Check the reported category for a TLS-specific failure. A reset at this point cannot identify who closed the connection.'],
+['TLS ready','tls-ready','A secure connection was observed','The secure connection event occurred. The application may still have received no request.','Check whether the next recorded event involved writing headers. With no further signal, keep delivery unknown.'],
+['Writing headers','writing-headers','Sending began','The HTTP client started writing headers. Delivery and processing remain uncertain.','Hold any dependent work. For a message submission, avoid duplicate work by treating its outcome as unknown until independently verified.'],
+['Response headers','response-headers','Response handling began','The client observed response headers. A rejected redirect can still leave the reported HTTP status empty.','Use the numeric status when available. For HTTP 200, check for a response size limit, invalid UTF-8 or an interruption while reading. Do not follow redirects.'],
+['Body read','body-read','The body reached validation','The checker finished reading the response. A failure here can reflect invalid JSON or a mismatch with the expected result.','Use the reason code to distinguish a parse error, an RPC error or a result mismatch. Check the fixed input and expected result locally. Never paste the body into a public issue.']
+];
+const buttons=[];
+function choose(i){
+ const [label,code,title,meaning,next,limit]=options[i];
+ get('pick').selectedIndex=i;
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ get('scope').textContent=i?'Reference scenario · Example':'Unconfirmed stage';
+ get('headline').textContent=title; get('meaning').textContent=meaning; get('next').textContent=next;
+ get('limit').textContent=limit || 'Connection reuse, proxy hops and runtime differences can hide or change the order of events.';
+ get('trace').replaceChildren(...([code]).map(t=>{const n=document.createElement('code');n.textContent=t;return n}));
+}
+options.forEach(([label,code],i)=>{
+ const b=document.createElement('button'),chip=document.createElement('span');
+ b.type='button';chip.textContent=i?('0'+i):'?';chip.setAttribute('aria-hidden','true');
+ b.append(chip,label);b.addEventListener('click',()=>choose(i));buttons.push(b);get('choices').append(b);
+ get('pick').add(new Option(label,code));
+});
+get('pick').addEventListener('change',e=>choose(e.target.selectedIndex));choose(0);
+</script>
+</body>
+</html>

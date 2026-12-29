@@ -1,3 +1,4 @@
+import {boundedText,discard} from '../../js/response.js';
 import {pathToFileURL} from 'node:url';
 
 const ENDPOINT = 'https://www.nexusagent.link/v1/run';
@@ -97,7 +98,7 @@ export function buildVerifiedHandoff(report) {
   if (typeof report.workers.analysis !== 'string' || !report.workers.analysis ||
       typeof report.workers.verification !== 'string' || !report.workers.verification ||
       report.workers.analysis === report.workers.verification) {
-    throw new Error('independent worker evidence is invalid');
+    throw new Error('worker labels must be distinct');
   }
   exactFields(report.cost, ['amount_cents', 'currency'], 'cost');
   exact(report.cost.amount_cents, 0, 'cost.amount_cents');
@@ -125,19 +126,27 @@ export function buildVerifiedHandoff(report) {
 
 export async function runPublicDemo(fetchImplementation = globalThis.fetch) {
   if (typeof fetchImplementation !== 'function') throw new Error('fetch is unavailable');
+  if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') throw new Error('TLS verification required');
   const response = await fetchImplementation(ENDPOINT, {
+    credentials: 'omit', cache: 'no-store',
     method: 'POST',
     redirect: 'error',
     signal: AbortSignal.timeout(20000),
     headers: {accept: 'application/json', 'content-type': 'application/json'},
     body: JSON.stringify({csv: SYNTHETIC_CSV}),
   });
-  if (!response?.ok) throw new Error(`NEXUS report failed with HTTP ${response?.status ?? 'unknown'}`);
+  if (response?.status !== 200 || response.redirected) {
+    discard(response?.body);
+    throw new Error('NEXUS report failed with HTTP ' + response?.status);
+  }
   const contentType = response.headers?.get?.('content-type') ?? '';
-  if (!contentType.includes('application/json')) throw new Error('NEXUS report was not JSON');
+  if (contentType.split(';')[0].toLowerCase().trim() !== 'application/json') {
+    discard(response.body);
+    throw new Error('NEXUS report was not JSON');
+  }
   let report;
   try {
-    report = JSON.parse(await response.text());
+    report = JSON.parse(await boundedText(response));
   } catch {
     throw new Error('NEXUS report contained invalid JSON');
   }
@@ -152,10 +161,11 @@ export async function main(argument = process.argv[2]) {
 
 const entry = process.argv[1] ? pathToFileURL(process.argv[1]).href : '';
 if (import.meta.url === entry) {
-  main().then(value => {
+  if (process.argv.length > 3) { console.error('Unexpected arguments'); process.exitCode = 1; }
+  else main().then(value => {
     console.log(JSON.stringify(value, null, 2));
-  }).catch(error => {
-    console.error(`NEXUS_HANDOFF_FAIL: ${error.message}`);
+  }).catch(() => {
+    console.error('NEXUS_HANDOFF_FAIL');
     process.exitCode = 1;
   });
 }

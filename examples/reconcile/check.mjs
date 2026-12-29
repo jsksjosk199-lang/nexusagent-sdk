@@ -1,3 +1,4 @@
+import { boundedText, discard, parseJson } from '../../js/response.js';
 import { pathToFileURL } from 'node:url';
 
 const PUBLIC_DEMO_ORIGIN = 'https://www.nexusagent.link/';
@@ -31,13 +32,13 @@ export const EXPECTED_RESULT = Object.freeze({
   matched_delta: '0',
   balanced: true,
   decision: 'review',
-  reasons: ['gross_limit', 'removed_limit'],
-  rules: { max_gross: '10', max_removed: 0 },
+  reasons: Object.freeze(['gross_limit', 'removed_limit']),
+  rules: Object.freeze({ max_gross: '10', max_removed: 0 }),
 });
 
 function loopbackBase(value) {
   const url = new URL(value);
-  if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) {
+  if (url.username || url.password || url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) {
     throw new Error('Refusing non-loopback target; start a local service and pass http://127.0.0.1:PORT');
   }
   url.pathname = '/';
@@ -47,55 +48,94 @@ function loopbackBase(value) {
 }
 
 async function jsonPost(url, body, headers = {}) {
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(20000),
-    method: 'POST',
-    redirect: 'error',
-    headers: {
-      accept: 'application/json, text/event-stream',
-      'content-type': 'application/json',
-      ...headers,
-    },
-    body: JSON.stringify(body),
-  });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`${url.pathname} returned HTTP ${response.status}: ${text.slice(0, 200)}`);
-  return { response, value: parseJsonOrSse(text, response.headers.get('content-type')) };
+  if (url.protocol === 'https:' && process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0')
+    throw new Error('TLS verification required');
+  let response;
+  try {
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(20000), method: 'POST', redirect: 'error',
+      credentials: 'omit', cache: 'no-store',
+      headers: { accept: 'application/json, text/event-stream', 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('Transport failed');
+  }
+  const notification = body.method === 'notifications/initialized';
+  if (response.redirected || response.status !== (notification ? 202 : 200)) {
+    discard(response.body);
+    throw new Error('Unexpected HTTP status ' + response.status);
+  }
+  if (notification && !response.body) return { response, value: null };
+  let text;
+  try { text = await boundedText(response); }
+  catch { throw new Error('Unreadable or oversized response'); }
+  if (notification) {
+    if (text.trim()) throw new Error('Expected empty notification acknowledgement');
+    return { response, value: null };
+  }
+  const mediaType = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+  const sse = mediaType === 'text/event-stream';
+  if (sse && url.pathname !== '/mcp') throw new Error('Unexpected event stream');
+  if (!sse && mediaType !== 'application/json') throw new Error('Expected JSON');
+  const value = sse ? singleReply(text, body.id) : parseJson(text);
+  if (body.jsonrpc && (value?.jsonrpc !== '2.0' || value.id !== body.id ||
+      Object.hasOwn(value, 'error') || !value.result || typeof value.result !== 'object' ||
+      Array.isArray(value.result) || Object.hasOwn(value, 'method'))) throw new Error('Invalid RPC reply');
+  return { response, value };
 }
 
-function parseJsonOrSse(text, contentType = '') {
-  if (!text.trim()) return null;
-  if (!contentType?.includes('text/event-stream')) return JSON.parse(text);
-  const data = text.split(/\r?\n/)
-    .filter((line) => line.startsWith('data:'))
-    .map((line) => line.slice(5).trim())
-    .filter((line) => line && line !== '[DONE]');
-  if (!data.length) throw new Error('MCP response contained no SSE data');
-  return JSON.parse(data.at(-1));
+// Each event has its own data field(s). Accept one matching RPC response only.
+// Log/progress notifications cannot substitute for a result.
+function singleReply(text, id) {
+  let reply;
+  for (const event of text.replace(/\r\n?/g, '\n').split(/\n\n+/)) {
+    const data = event.split('\n').filter(line => line === 'data' || line.startsWith('data:'))
+      .map(line => line.slice(5).replace(/^ /, '')).join('\n');
+    if (!data.trim() || data === '[DONE]') continue;
+    const item = parseJson(data);
+    if (item?.jsonrpc === '2.0' && typeof item.method === 'string' &&
+        !Object.hasOwn(item, 'id') && !Object.hasOwn(item, 'result') && !Object.hasOwn(item, 'error')) continue;
+    if (item?.id !== id || reply) throw new Error('Ambiguous RPC stream');
+    reply = item;
+  }
+  if (!reply) throw new Error('Missing RPC response');
+  return reply;
 }
 
 function unwrapMcp(rpc) {
-  if (rpc?.error) throw new Error(`MCP error ${rpc.error.code}: ${rpc.error.message}`);
-  const result = rpc?.result;
-  if (result?.isError) throw new Error('csv_reconcile returned an MCP tool error');
-  if (result?.structuredContent) return result.structuredContent;
-  const text = result?.content?.find((part) => part.type === 'text')?.text;
-  if (typeof text !== 'string') throw new Error('MCP csv_reconcile returned no structured or text result');
-  return JSON.parse(text);
+  const result = rpc.result;
+  if (Object.hasOwn(result,'isError') && result.isError !== false) throw new Error('MCP tool error');
+  if (Object.hasOwn(result,'structuredContent')) {
+    // Machine content is authoritative, but a second JSON report cannot contradict it.
+    if (Array.isArray(result.content)) {
+      for (const part of result.content) {
+        if (part?.type === 'text' && typeof part.text === 'string' && part.text.trimStart().startsWith('{'))
+          validateReconcile(parseJson(part.text));
+      }
+    }
+    return result.structuredContent;
+  }
+  const parts = result.content;
+  if (!Array.isArray(parts) || parts.length !== 1 || parts[0]?.type !== 'text' ||
+      typeof parts[0].text !== 'string') throw new Error('Expected one MCP text result');
+  return parseJson(parts[0].text);
 }
 
 function unwrapA2a(rpc) {
-  if (rpc?.error) throw new Error(`A2A error ${rpc.error.code}: ${rpc.error.message}`);
-  const candidates = [
-    rpc?.result?.parts,
-    rpc?.result?.status?.message?.parts,
-    rpc?.result?.artifacts?.[0]?.parts,
-  ];
-  for (const parts of candidates) {
-    const text = parts?.find((part) => part.kind === 'text' || part.type === 'text')?.text;
-    if (typeof text === 'string') return JSON.parse(text);
-  }
-  throw new Error('A2A response contained no text result');
+  const result = rpc.result;
+  if (Object.hasOwn(result,'status') && result.status?.state !== 'completed') throw new Error('Incomplete A2A task');
+  if (result.artifacts && (!Array.isArray(result.artifacts) || result.artifacts.length > 1))
+    throw new Error('Ambiguous A2A artifacts');
+  const candidates = [result.parts, result.status?.message?.parts, result.artifacts?.[0]?.parts]
+    .filter(parts => parts !== undefined);
+  const [parts] = candidates;
+  if (candidates.length !== 1 || !Array.isArray(parts) || parts.length !== 1 ||
+      (parts[0]?.kind !== 'text' && parts[0]?.type !== 'text') || typeof parts[0].text !== 'string')
+    throw new Error('Expected one A2A text result');
+  if (result.parts && result.role !== 'agent') throw new Error('Expected A2A agent message');
+  if (result.status?.message && result.status.message.role !== 'agent') throw new Error('Expected A2A agent status');
+  return parseJson(parts[0].text);
 }
 
 export function validateReconcile(value) {
@@ -105,7 +145,7 @@ export function validateReconcile(value) {
   const actualKeys = Object.keys(value).sort();
   const expectedKeys = Object.keys(EXPECTED_RESULT).sort();
   if (JSON.stringify(actualKeys) !== JSON.stringify(expectedKeys)) {
-    throw new Error(`Unexpected result fields: ${actualKeys.join(', ')}`);
+    throw new Error('Unexpected result fields');
   }
   if (JSON.stringify(stable(value)) !== JSON.stringify(stable(EXPECTED_RESULT))) {
     throw new Error('Reconciliation result did not match the fixed synthetic example');
@@ -136,11 +176,12 @@ export async function runMcp(base, input = DEMO_INPUT) {
       clientInfo: { name: 'nexus-reconcile-example', version: '1.0.0' },
     },
   });
-  if (initialized.value?.error) throw new Error('MCP initialize failed');
+  if (initialized.value.result.protocolVersion !== '2025-11-25') throw new Error('Unsupported MCP version');
   const session = initialized.response.headers.get('mcp-session-id');
+  if (session !== null && !/^[!-~]{1,1024}$/.test(session)) throw new Error('Invalid session header');
   const sessionHeaders = {
     ...(session ? { 'mcp-session-id': session } : {}),
-    'mcp-protocol-version': initialized.value?.result?.protocolVersion ?? '2025-11-25',
+    'mcp-protocol-version': '2025-11-25',
   };
   await jsonPost(endpoint, { jsonrpc: '2.0', method: 'notifications/initialized' }, sessionHeaders);
   const called = await jsonPost(endpoint, {
@@ -182,12 +223,12 @@ export async function runAll(baseValue) {
 const entry = process.argv[1] ? pathToFileURL(process.argv[1]).href : '';
 if (import.meta.url === entry) {
   const base = process.argv[2];
-  if (!base) {
+  if (!base || process.argv.length !== 3) {
     console.error('Usage: node examples/reconcile/check.mjs --public-demo | http://127.0.0.1:PORT');
     process.exitCode = 2;
   } else {
-    runAll(base).catch((error) => {
-      console.error(`NEXUS_RECONCILE FAIL: ${error.message}`);
+    runAll(base).catch(() => {
+      console.error('NEXUS_RECONCILE FAIL. Keep the report on hold.');
       process.exitCode = 1;
     });
   }

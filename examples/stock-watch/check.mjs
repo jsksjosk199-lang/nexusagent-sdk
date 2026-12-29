@@ -1,3 +1,4 @@
+import { responseJson } from '../../js/response.js';
 import { readSnapshot, isEntry } from './files.mjs';
 import { parseArgs } from 'node:util';
 import { WatchError, compare, inspect, limits, units, validColumns } from './core.mjs';
@@ -19,19 +20,22 @@ function summary(report, input, expected) {
   return expected;
 }
 
-export async function run(args, { request = fetch, token } = {}) {
+export async function run(args, { request = fetch, token, distinctFiles = false } = {}) {
   try {
-    const { positionals, values } = parseArgs({ args, allowPositionals: true, options: {
+    const { positionals, values, tokens } = parseArgs({ args, tokens: true, allowPositionals: true, options: {
       key: { type: 'string', default: 'sku' }, measure: { type: 'string', default: 'stock' },
       'max-gross': { type: 'string', default: '0' }, 'max-removed': { type: 'string', default: '0' },
       local: { type: 'boolean' }, 'send-public': { type: 'boolean' },
     } });
+    const names = tokens.filter(t => t.kind === 'option').map(t => t.name);
+    if (new Set(names).size !== names.length) throw new WatchError(usage);
     if (positionals.length !== 2 || (values.local && values['send-public'])) throw new WatchError(usage);
     const { key, measure, 'max-gross': max_gross, 'max-removed': limit } = values;
     if (!validColumns(key, measure)) throw new WatchError(usage);
     try { limits(max_gross, limit); } catch { throw new WatchError(usage); }
     const maxBytes = values.local ? 2 * 1024 * 1024 : 8192;
-    const [before, after] = await Promise.all(positionals.map(path => readSnapshot(path, maxBytes)));
+    const seen = distinctFiles ? new Set() : undefined;
+    const [before, after] = await Promise.all(positionals.map(path => readSnapshot(path, maxBytes, seen)));
     const old = inspect(before, key, measure), current = inspect(after, key, measure);
     if (!values.local && !values['send-public']) return { code: 0, output: {
       decision: 'preview', before_rows: old.size, after_rows: current.size } };
@@ -49,8 +53,7 @@ export async function run(args, { request = fetch, token } = {}) {
     const response = await request(endpoint, {
       method: 'POST', redirect: 'error', credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(20000), headers, body: JSON.stringify(input),
     });
-    if (!response.ok) throw new WatchError('NEXUS returned HTTP ' + response.status + '.');
-    const output = summary(await response.json(), input, expected);
+    const output = summary(await responseJson(response), input, expected);
     if (token && response.headers?.get('X-Nexus-Attribution') === 'unmatched') output.attribution = 'unmatched';
     return { code: output.decision === 'pass' ? 0 : 2, output };
   } catch (error) {

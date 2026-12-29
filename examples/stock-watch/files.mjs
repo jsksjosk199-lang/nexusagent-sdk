@@ -15,6 +15,7 @@ export async function readSnapshot(path, maxBytes, seen) {
       if (seen.has(id)) throw new WatchError('Choose separate snapshots.');
       seen.add(id);
     }
+    if (info.size > BigInt(maxBytes)) throw new WatchError('Each CSV must be at most ' + maxBytes + ' UTF-8 bytes.');
     const bytes = Buffer.alloc(maxBytes + 1);
     let length = 0;
     while (length < bytes.length) {
@@ -23,6 +24,11 @@ export async function readSnapshot(path, maxBytes, seen) {
       length += bytesRead;
     }
     if (length > maxBytes) throw new WatchError('Each CSV must be at most ' + maxBytes + ' UTF-8 bytes.');
+    const end = await file.stat({ bigint: true });
+    if (BigInt(length) !== info.size || end.size !== info.size ||
+        end.mtimeNs !== info.mtimeNs || end.ctimeNs !== info.ctimeNs) {
+      throw new WatchError('Snapshot changed during read.');
+    }
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, length));
   } finally {
     await file.close();

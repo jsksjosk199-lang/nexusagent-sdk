@@ -45,6 +45,8 @@ node examples/stock-watch/daily.mjs /srv/nexus-stock --max-gross 10 --max-remove
 | 1 | error | Hold the report and inspect dates, inputs and receipt permissions. |
 | 0 | preview | Input validation only. Keep publication on hold. Only the single-check CLI can return this. |
 
+The daily job rejects duplicate flags and two dates backed by the same file identity. Both daily modes check for size or timestamp changes during each read. Separately saved copies with identical contents remain allowed. These checks cannot prove source freshness.
+
 The daily job prints one JSON summary to stdout and a concise **HOLD** alert to stderr on review or error. It saves a new file in the input directory's `history/` folder for each check, including failed comparisons when writable. By default, receipts contain the UTC timestamp, two dates, decision and reason codes or a generic error. They omit stock totals, IDs, file paths and input rows. The job refuses to overwrite a receipt and fails closed if it cannot record the check. Use an owner-only directory. On Unix the runner creates the history directory with mode 0700 and the files with mode 0600. Apply private access controls on Windows. Rotate receipts and logs according to your retention policy.
 
 [Example cron entry](schedule.cron) runs at 06:00 in the host time zone. Adapt it to your environment. Cron records alerts in a private local log in this example. It sends no messages. For an existing CI job, this optional shell step writes only the decision category to its job summary and preserves the exit code. Check who can view the summary first. Keep private input on a trusted runner outside the repository.

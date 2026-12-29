@@ -1,7 +1,22 @@
 """NEXUS server-side client. Use non-sensitive inputs only."""
 
 import json
-from http.client import HTTPSConnection
+import math
+from http.client import HTTPSConnection, HTTPException
+
+
+_MAX_RESPONSE = 1024 * 1024
+
+
+def _reject_nonfinite(_value):
+    raise ValueError("Non-finite JSON number")
+
+
+def _finite_float(value):
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError("Non-finite JSON number")
+    return parsed
 
 
 def _post(path, field, value, max_units, max_bytes):
@@ -22,7 +37,24 @@ def _post(path, field, value, max_units, max_bytes):
         res = conn.getresponse()
         if res.status != 200:
             raise RuntimeError(f"NEXUS HTTP {res.status}")
-        return json.loads(res.read())
+        # Reading with a limit can return a short body without IncompleteRead.
+        expected = res.length if type(res.length) is int else None
+        if expected is not None and expected > _MAX_RESPONSE:
+            raise RuntimeError("NEXUS response too large")
+        data = res.read(_MAX_RESPONSE + 1)
+        if len(data) > _MAX_RESPONSE:
+            raise RuntimeError("NEXUS response too large")
+        if expected is not None and len(data) != expected:
+            raise RuntimeError("NEXUS response interrupted")
+        try:
+            result = json.loads(data.decode("utf-8-sig"), parse_constant=_reject_nonfinite, parse_float=_finite_float)
+        except (ValueError, RecursionError):
+            raise ValueError("Invalid NEXUS JSON") from None
+        if not isinstance(result, dict):
+            raise ValueError("Invalid NEXUS response")
+        return result
+    except (OSError, HTTPException):
+        raise RuntimeError("NEXUS connection or response failed") from None
     finally:
         conn.close()
 

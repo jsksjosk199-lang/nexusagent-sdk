@@ -21,7 +21,8 @@ export async function daily(args, now = new Date()) {
   } catch {
     return error(usage);
   }
-  if (parsed.positionals.length !== 1) return error(usage);
+  const names = parsed.tokens.filter(t => t.kind === 'option').map(t => t.name);
+  if (parsed.positionals.length !== 1 || new Set(names).size !== names.length) return error(usage);
   const [dir] = parsed.positionals;
   const day = ago => new Date(now.getTime() - ago * 86400000).toISOString().slice(0, 10);
   const before = day(2), after = day(1);
@@ -35,7 +36,7 @@ export async function daily(args, now = new Date()) {
     result = await guard(['--history=' + dir, '--days', '1', '--details', ...flags], now);
   } else {
     result = await run(['--local', '--key=' + key, '--measure=' + measure,
-      '--max-gross=' + gross, '--max-removed=' + removed, '--', path(before), path(after)]);
+      '--max-gross=' + gross, '--max-removed=' + removed, '--', path(before), path(after)], { distinctFiles: true });
   }
   const { decision } = result.output;
   const reasons = result.output.checks?.[0].current.reasons ?? result.output.reasons ?? [];

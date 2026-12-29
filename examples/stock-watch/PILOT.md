@@ -16,6 +16,18 @@ Run all three cases. The command exits unsuccessfully if an expected result diff
 node --test examples/stock-watch/pilot.test.mjs
 ```
 
+## Confirm the required cases
+
+For a local acceptance check using Node.js 24, run the following from the SDK root.
+
+```sh
+node examples/stock-watch/verify-pilot.mjs
+```
+
+The verifier expects each documented name exactly once as a passing top-level test in the pilot file. Skips, TODOs, failures, missing summaries, substitutes and nested cases hold the pilot. Extra unrelated passes are allowed. The output is a local result, independent of any hosted workflow. Test names alone cannot guarantee the assertions have stayed correct. Review changes to the assertions and fixtures as well.
+
+The distinction between raw counts and named cases was demonstrated by [Readme Replay](https://github.com/zorsimovic/nexusagent-sdk/pull/2). This local verifier does not enable or change that draft workflow.
+
 ## Try one real reporting cycle
 
 Pick a recurring report that already has a stable unique product ID, a numeric quantity and one row per product. Save two completed exports privately as two-column CSV files. Use the [local runner](README.md#run-daily-on-your-own-machine) on two separate days, alongside your existing check. Confirm source freshness and agree what requires a hold before connecting it to publication. A missing row alone does not explain why the product disappeared.

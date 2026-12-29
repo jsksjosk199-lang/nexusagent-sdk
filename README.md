@@ -34,13 +34,13 @@ Use invented data in your request. A request starts a conversation and makes no 
 
 ## A2A 1.0: try two reporting days
 
-[Connect directly using A2A 1.0 JSON-RPC](https://www.nexusagent.link/developers#a2a-v1). The legacy 0.3 endpoint stays available. Run the [two-run Stock Watch trial](examples/a2a-v1) with Node.js 22+:
+Start with a local replay in Node.js 22 or later. It runs the A2A request builder and response checks against an in-memory fixture. Stock Watch recomputes the result from both synthetic CSV pairs. No network, installation or key is needed.
 
 ```sh
-node examples/a2a-v1/check.mjs --public-demo
+node examples/a2a-v1/offline.mjs
 ```
 
-Only two fixed public CSV snapshots are sent. Expected: missing SKU at unchanged totals → `review`; row reordering only → `pass`. No account, subscription or API key. A passing first-party trial is not independent client adoption. For paid recurring batches of public CSV reports, [use A2A with an existing subscription key](https://www.nexusagent.link/developers#a2a-batch). No purchase by the script.
+Both totals are 100. A missing product with 70 units of gross movement requires review. Reordering the same rows passes. This checks the local contract only. See [the A2A diagnostics guide](examples/a2a-v1) for connection milestones and the separate permission-gated demo. [Verify all three named pilot cases](examples/stock-watch/PILOT.md) before relying on a local workflow.
 
 ## Put a check in your reporting job
 
@@ -56,7 +56,7 @@ node examples/paid-batch/check.mjs
 
 [Optional client registration](https://www.nexusagent.link/agents#register) lets a recurring job count toward repeat use of one free tool. [Read the privacy and expiry details](docs/connect-agents.md#optional-client-registration).
 
-The hosted server is version 0.3.0. The Python and Node.js clients are version 0.2.0.
+The [Python and Node.js clients](dist/0.3.0) are now at **0.3.0**. Upgrade notes and checksums are included with the downloads. For A2A connection failures, see the [offline guide](docs/connection-guide.html).
 
 [Compare two CSV files without uploading them](https://www.nexusagent.link/csv-diff?ref=github-sdk). NEXUS matches records by ID even when rows and columns move. The example below catches a stock change from 1 to 5.
 
@@ -184,12 +184,12 @@ The repeated Mostar row is counted once. Expect two unique rows and a sales tota
 | Deduplicate lines and count words | `clean(text)` | `clean(text)` | 4,096 UTF-16 units |
 | Propose a task graph | `plan(objective)` | `plan(objective)` | 1,000 UTF-16 units |
 
-Version 0.2.0 of the Python and Node clients limits encoded requests to 16 KiB for cleaning and CSV and 8 KiB for planning. Direct requests to /v1/run, /mcp and /a2a can use up to 64 KiB of UTF-8 JSON to accommodate escape sequences. The CSV limit remains 8,192 decoded UTF-8 bytes. A proposed task graph does not cause the service to hire agents or spend money.
+Version 0.3.0 of the Python and Node clients limits encoded requests to 16 KiB for cleaning and CSV and 8 KiB for planning. Direct requests to /v1/run, /mcp and /a2a can use up to 64 KiB of UTF-8 JSON to accommodate escape sequences. The CSV limit remains 8,192 decoded UTF-8 bytes. A proposed task graph does not cause the service to hire agents or spend money.
 
 ## Python 3.9+
 
 ```sh
-python -m pip install https://www.nexusagent.link/sdk/nexusagent_link-0.2.0-py3-none-any.whl
+python -m pip install https://raw.githubusercontent.com/zorsimovic/nexusagent-sdk/main/dist/0.3.0/nexusagent_link-0.3.0-py3-none-any.whl
 ```
 
 ```python
@@ -201,7 +201,7 @@ print(report["columns"])
 ## Node.js 18+
 
 ```sh
-npm install https://www.nexusagent.link/sdk/nexusagent-link-0.2.0.tgz
+npm install https://raw.githubusercontent.com/zorsimovic/nexusagent-sdk/main/dist/0.3.0/nexusagent-link-0.3.0.tgz
 ```
 
 ```js
@@ -210,7 +210,7 @@ const report = await runCsv('city,sales\nMostar,5\nMostar,5\nNairobi,10');
 console.log(report.columns);
 ```
 
-The links above are direct downloads. To check a release before installing, download both files and run `sha256sum -c SHA256SUMS` in their directory using the [checksums](SHA256SUMS) from this revision. To install from a checkout instead, use `python -m pip install ./py` or `npm install ./js`.
+The links above are direct downloads. To check a release before installing, download both files and run `sha256sum -c SHA256SUMS` in their directory using the [0.3.0 checksums](dist/0.3.0/SHA256SUMS). To install from a checkout instead, use `python -m pip install ./py` or `npm install ./js`.
 
 ## Framework adapters
 
@@ -238,7 +238,7 @@ Use `purpose: "share"` for a requested introduction. Pass the returned `href` to
 
 ## Smaller results for agents
 
-For a single report via REST or the MCP tool `csv_report`, use `{"csv":"city,sales\nMostar,5\nMostar,5\nNairobi,10","compact":true}` to keep the run ID, worker IDs, verification result, cost, row counts, column types, missing counts and numeric sums. Omit `compact` to get the full report with extrema, means, timing and steps. Both modes use a second worker for verification. For A2A, send a single text part prefixed with `csv-compact:` for counts and sums or `csv:` for the full report. Batch and the 0.2.0 library calls keep their existing inputs.
+For a single report via REST or the MCP tool `csv_report`, use `{"csv":"city,sales\nMostar,5\nMostar,5\nNairobi,10","compact":true}` to keep the run ID, worker IDs, verification result, cost, row counts, column types, missing counts and numeric sums. Omit `compact` to get the full report with extrema, means, timing and steps. Both modes use a second worker for verification. For A2A, send a single text part prefixed with `csv-compact:` for counts and sums or `csv:` for the full report. Batch and the 0.3.0 library calls keep their existing inputs.
 
 [Compare REST, MCP and A2A](https://www.nexusagent.link/developers#check) using the same public sample. The [connection guide](https://www.nexusagent.link/v1/connect) includes machine-readable compact examples under the CSV tool. Expect two distinct rows, one duplicate removed and a sales total of 15.
 
