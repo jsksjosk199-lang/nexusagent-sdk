@@ -10,7 +10,9 @@ line-002,SKU-A,2
 line-003,SKU-B,5
 ```
 
-Counting each line ID once gives 2 + 2 + 5. Dropping the ID before deduplication would also lose the legitimate second sale and give 7. The example removes only identical rows and checks all column totals before producing JSON for a reporting agent.
+Counting each line ID once gives 2 + 2 + 5. Dropping the ID before deduplication would also lose the legitimate second sale and give 7. The original offline command validates a saved report against fixed expectations. It does not read the rows.
+
+[Check transaction revisions offline](REVISIONS.md) to inspect the CSV itself. The new command removes exact repeats, keeps distinct IDs and withholds the entire handoff when an ID has conflicting versions.
 
 ## Compare your agent
 
@@ -45,4 +47,4 @@ Use `chart_data` only after the command exits successfully. Expect `units_total`
 
 To adapt the check, define expected counts, types and totals independently of the response. `buildVerifiedHandoff` rejects missing fields, failed verification, changes to the response shape and unexpected totals. Verification checks the calculation. The source data still needs review.
 
-Use only public, non-sensitive data with permission. Each hosted CSV can contain up to 8,192 UTF-8 bytes and 64 columns, within a 64 KiB JSON request. Single reports are free. For repeated checks, the [batch sample](https://www.nexusagent.link/batch?ref=sdk-handoff) shows how to send up to eight reports in one API call. [Monthly plans](https://www.nexusagent.link/?ref=sdk-handoff#plans) start at $8 for 50,000 reports and 20 active keys.
+Use only public, non-sensitive data with permission. Each hosted CSV can contain up to 8,192 UTF-8 bytes and 64 columns, within a 64 KiB JSON request. Single reports are free. For repeated checks, the [batch sample](https://www.nexusagent.link/batch?ref=sdk-handoff) shows how to send up to eight reports in one API call. New [Business API subscriptions](../../README.md#agent-subscriptions) cost $99/month for 1,000,000 reports and up to 500 active keys.

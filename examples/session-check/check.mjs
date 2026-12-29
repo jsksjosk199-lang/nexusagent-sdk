@@ -1,6 +1,6 @@
 // Offline reference for the three fixed examples. No CSV parser or network needed.
 import assert from 'node:assert/strict';
-import {sessionTotal} from './session.mjs';
+import {quoteDecision, sessionTotal} from './session.mjs';
 
 for (const [id, last, kept, sum, candidates] of [
   ['A', 'S1,3', 2, 6, [6, 9]],
@@ -29,4 +29,18 @@ for (const [id, last, kept, sum, candidates] of [
   assert.deepEqual([...new Set(alternatives)], candidates);
   const outcome = result.value ?? 'undetermined (' + candidates.join(' or ') + ')';
   console.log('Case', id, '| kept', kept, '| distinct row sum', rowSum, '| session total', outcome);
+}
+
+const limit = 850;
+const first = {session_id: 'quote', seq: 1, total_events: 63 * 12 + 94};
+const second = {...first, seq: 2, total_events: 63 * 12 + 95};
+
+for (const [name, older, newer, expected] of [
+  ['Increasing revision', first, second, {status: 'determined', seq: 2, value: 851, decision: 'NO'}],
+  ['Decreasing revision', {...first, total_events: 851}, {...second, total_events: 850},
+    {status: 'determined', seq: 2, value: 850, decision: 'YES'}]
+]) {
+  const result = quoteDecision([newer, newer, older], limit);
+  assert.deepEqual(result, expected);
+  console.log(name, '| selected seq', result.seq, '| total', result.value, '| decision', result.decision);
 }

@@ -6,7 +6,7 @@ Which calls turned into bookings? This offline NEXUS example checks a synthetic 
 
 We imported the workflow into an isolated local n8n 2.50.19 installation and executed both cases with the n8n CLI. The normal run returned 10 calls and 4 bookings. The conflicting replay stopped the report with a call ID error. This tests the JavaScript nodes on synthetic records. The example expects classifications from an upstream system.
 
-[Ask for a scope review](https://www.nexusagent.link/setup?ref=weekly-calls#brief) for a one-time $199 integration. Choose **Other** for n8n. Describe one report using invented fields and include the expected action when records conflict. A review is free. No customer logs or call recordings are needed.
+[Ask for a scope review](https://www.nexusagent.link/setup?offer=custom&ref=weekly-calls) for a one-time $199 integration. Choose **Other** for n8n. Describe one report using invented fields and include the expected action when records conflict. A review is free. No customer logs or call recordings are needed.
 
 ## Try it from the SDK root
 

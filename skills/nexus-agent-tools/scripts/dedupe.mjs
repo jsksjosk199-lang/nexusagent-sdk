@@ -23,7 +23,9 @@ function headerLabel(cell) {
 // Offline equivalent of the CSV parsing and exact row identity rules in
 // workflow.mjs. Keep only one parsed record at a time and copy source slices
 // for export so that the first spelling of every retained field is preserved.
-export function dedupe(csv) {
+// Optional synchronous visitor receives each first occurrence and its 1-based
+// data record number. Do not release results until the entire CSV has passed.
+export function dedupe(csv, options = {}) {
   if (typeof csv !== 'string') throw new Error('Provide CSV text or a UTF-8 CSV file.');
   if (csv.length > maxBytes || new TextEncoder().encode(csv).length > maxBytes)
     throw new Error('Use a CSV file of at most 2 MiB in UTF-8.');
@@ -81,6 +83,7 @@ export function dedupe(csv) {
         continue;
       }
       seen.set(key, inputRows);
+      options?.onUniqueRow?.(row.slice(), inputRows, headers.slice());
     }
     risky ||= row.some(spreadsheetRisk);
     kept.push(separator, csv.slice(start, i));

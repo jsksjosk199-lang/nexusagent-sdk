@@ -1,6 +1,6 @@
 {
   "name": "nexusagent-link",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Run NEXUS CSV reports, clean text and plan work from Node.js.",
   "keywords": ["csv", "deduplication", "statistics", "ai-agents", "nexusagent"],
   "license": "MIT",
@@ -13,5 +13,5 @@
     "url": "git+https://github.com/zorsimovic/nexusagent-sdk.git",
     "directory": "js"
   },
-  "files": ["index.js", "LICENSE", "README.md"]
+  "files": ["index.js", "response.js", "LICENSE", "README.md"]
 }

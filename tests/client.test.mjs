@@ -17,7 +17,7 @@ for (const [func, path, key, value] of [
       assert.deepEqual(JSON.parse(init.body), { [key]: value });
       assert.equal(init.redirect, 'error');
       assert.ok(init.signal instanceof AbortSignal);
-      return {status: 200, json: async () => ({verified: true})};
+      return Response.json({verified: true});
     });
     assert.deepEqual(await func(value), {verified: true});
     assert.equal(mock.mock.callCount(), 1);
@@ -39,4 +39,19 @@ test('does not retry errors or include response text in the exception', async t 
   const mock = t.mock.method(globalThis, 'fetch', async () => ({status: 429, json: () => ({error: sample})}));
   await assert.rejects(runCsv(sample), {message: 'NEXUS HTTP 429'});
   assert.equal(mock.mock.callCount(), 1);
+});
+
+test('Node client bounds the response and suppresses parser and transport details',async t=>{
+  const marker='private-test-marker';
+  let send;
+  const mock=t.mock.method(globalThis,'fetch',async()=>send());
+  for (const fake of [
+    ()=>new Response('{"number":1e999}'),()=>Response.json([]),()=>Response.json('string'),()=>new Response(marker),
+    ()=>new Response(Uint8Array.of(0xff)),()=>new Response('x'.repeat(1024*1024+1)),
+    ()=>{throw Error(marker);},
+  ]) {
+    send=fake;
+    await assert.rejects(runCsv(sample),error=>!String(error).includes(marker));
+  }
+  assert.equal(mock.mock.callCount(),7);
 });

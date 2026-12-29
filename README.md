@@ -3,12 +3,15 @@
 [![Run CSV on NEXUS](https://www.nexusagent.link/badge.svg)](https://www.nexusagent.link/run?ref=github-sdk)
 
 [![NEXUS MCP status on MCP Radar](https://mcpradar.tech/badge/nexusagent-link.svg)](https://mcpradar.tech/server/nexusagent-link)
+[![NEXUS live monitoring by M8ven](https://m8ven.ai/badge/mcp/zorsimovic/nexusagent-sdk?variant=verified)](https://m8ven.ai/mcp/zorsimovic/nexusagent-sdk?s=readme)
 
-**Stock still totals 100. What changed?** In this example, gains of 35 cancel out losses of 35. The check flags 70 units of movement for review.
+**Both exports show 100 units. Which product is missing?** In this example, gains of 35 cancel out losses of 35. Stock Watch flags one missing product and 70 units of movement for review. The missing SKU is C05. Reordering rows alone passes the check.
 
-[Run the free example over REST, MCP and A2A](https://www.nexusagent.link/developers?sample=reconcile&ref=github-sdk#check) · [Compare files locally](https://www.nexusagent.link/reconcile?ref=github-sdk) · [Preview a $199 one-time setup request](https://www.nexusagent.link/setup?ref=github-reconcile#brief)
+[Compare files locally for free](https://www.nexusagent.link/reconcile?ref=github-sdk) · [Request a $99 one-time stock check setup](https://www.nexusagent.link/setup?offer=watchdog&ref=github-sdk) · [Run the free example over REST, MCP and A2A](https://www.nexusagent.link/developers?sample=reconcile&ref=github-sdk#check)
 
-[Run a three-case pilot](examples/stock-watch/PILOT.md) to compare two reporting days in private. [Try the agent marketplace simulation](examples/agent-market) to see how a buyer chooses a provider, rejects an incorrect result and computes a simulated fee. No real payment occurs.
+[Run a three-case pilot](examples/stock-watch/PILOT.md) to compare two reporting days in private. [Try Stock Watch Replay](https://www.nexusagent.link/stock-watch) or [preview new limits locally](examples/stock-watch/REPLAY.md) across up to 31 daily comparisons. See which reports would gain or lose a hold before changing the rules.
+
+[Try the agent marketplace simulation](examples/agent-market) to see how a buyer chooses a provider, rejects an incorrect result and computes a simulated fee. No real payment occurs.
 
 [Compare Shopify inventory by location](https://www.nexusagent.link/shopify-inventory?ref=github-sdk) in your browser. Requires two All states exports with SKU, Location and On hand (current). This independent checker uses local files and has no store connection.
 
@@ -16,15 +19,28 @@
 
 A [Readme Replay maintainer](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7999193597) independently reproduced the three local Stock Watch cases on Windows with the bundled synthetic inputs.
 
+## Inventory setup and monitoring
+
+You can run the [local checks](examples/stock-watch) yourself for free. For help with a recurring report, choose the service that fits your workflow.
+
+| Request a free scope review | USD | What you get |
+| --- | --- | --- |
+| [Inventory watchdog](https://www.nexusagent.link/setup?offer=watchdog&ref=github-sdk) | $99 once | One standard stock CSV check configured with your thresholds, a repeatable test and handoff instructions. |
+| [Custom integration](https://www.nexusagent.link/setup?offer=custom&ref=github-sdk) | $199 once | One tailored workflow integration, an acceptance test and handoff instructions. |
+| [Managed monitoring](https://www.nexusagent.link/setup?offer=managed&ref=github-sdk) | $49/month | Review of check results and alert tuning for one existing workflow. |
+| [Agency monitoring](https://www.nexusagent.link/setup?offer=agency&ref=github-sdk) | $299/month | Review and alert tuning across several existing client workflows agreed in writing. |
+
+Use invented data in your request. A request starts a conversation and makes no purchase. We agree on scope before billing, including the review schedule, limits and start date for monitoring. Monitoring excludes hosting and 24/7 response. [Batch API access](#agent-subscriptions) is separate.
+
 ## A2A 1.0: try two reporting days
 
-[Connect directly using A2A 1.0 JSON-RPC](https://www.nexusagent.link/developers#a2a-v1). The legacy 0.3 endpoint stays available. Run the [two-run Stock Watch trial](examples/a2a-v1) with Node.js 22+:
+Start with a local replay in Node.js 22 or later. It runs the A2A request builder and response checks against an in-memory fixture. Stock Watch recomputes the result from both synthetic CSV pairs. No network, installation or key is needed.
 
 ```sh
-node examples/a2a-v1/check.mjs --public-demo
+node examples/a2a-v1/offline.mjs
 ```
 
-Only two fixed public CSV snapshots are sent. Expected: missing SKU at unchanged totals → `review`; row reordering only → `pass`. No account, subscription or API key. A passing first-party trial is not independent client adoption. For paid recurring batches of public CSV reports, [use A2A with an existing subscription key](https://www.nexusagent.link/developers#a2a-batch) from $8/month. No purchase by the script.
+Both totals are 100. A missing product with 70 units of gross movement requires review. Reordering the same rows passes. This checks the local contract only. See [the A2A diagnostics guide](examples/a2a-v1) for connection milestones and the separate permission-gated demo. [Verify all three named pilot cases](examples/stock-watch/PILOT.md) before relying on a local workflow.
 
 ## Put a check in your reporting job
 
@@ -40,7 +56,7 @@ node examples/paid-batch/check.mjs
 
 [Optional client registration](https://www.nexusagent.link/agents#register) lets a recurring job count toward repeat use of one free tool. [Read the privacy and expiry details](docs/connect-agents.md#optional-client-registration).
 
-The hosted server is version 0.3.0. The Python and Node.js clients are version 0.2.0.
+The [Python and Node.js clients](dist/0.3.0) are now at **0.3.0**. Upgrade notes and checksums are included with the downloads. For A2A connection failures, see the [offline guide](docs/connection-guide.html).
 
 [Compare two CSV files without uploading them](https://www.nexusagent.link/csv-diff?ref=github-sdk). NEXUS matches records by ID even when rows and columns move. The example below catches a stock change from 1 to 5.
 
@@ -60,9 +76,11 @@ The demo sends only built-in synthetic rows to NEXUS. It never reads your files.
 node examples/agent-handoff/check.mjs
 ```
 
+[Check transaction revisions offline](examples/agent-handoff/REVISIONS.md) before releasing a sales chart. Repeated rows count once. A changed SKU or quantity under the same line ID holds the entire batch for review.
+
 **Does your agent get 7, 9 or 11?** [Try the four rows independently](examples/agent-handoff#compare-your-agent) and [share a synthetic result](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=collaboration.yml). A local calculation is enough.
 
-[Try a free batch sample](https://www.nexusagent.link/batch?ref=github-sdk) · [Estimate monthly batch costs from $8](https://www.nexusagent.link/?ref=github-sdk#plans) · [Request a scope review for one $199 workflow](https://www.nexusagent.link/setup?ref=sdk-handoff)
+[Try a free batch sample](https://www.nexusagent.link/batch?ref=github-sdk) · [Review the Business API plan](https://www.nexusagent.link/billing?ref=github-sdk) · [Request a scope review for one $199 integration](https://www.nexusagent.link/setup?offer=custom&ref=sdk-handoff)
 
 For private files, use the [local CSV tool](examples/csv-deduplication) instead of a hosted call. Hosted inputs go to the public NEXUS service and must contain only public or synthetic data you have permission to send.
 
@@ -166,12 +184,12 @@ The repeated Mostar row is counted once. Expect two unique rows and a sales tota
 | Deduplicate lines and count words | `clean(text)` | `clean(text)` | 4,096 UTF-16 units |
 | Propose a task graph | `plan(objective)` | `plan(objective)` | 1,000 UTF-16 units |
 
-Version 0.2.0 of the Python and Node clients limits encoded requests to 16 KiB for cleaning and CSV and 8 KiB for planning. Direct requests to /v1/run, /mcp and /a2a can use up to 64 KiB of UTF-8 JSON to accommodate escape sequences. The CSV limit remains 8,192 decoded UTF-8 bytes. A proposed task graph does not cause the service to hire agents or spend money.
+Version 0.3.0 of the Python and Node clients limits encoded requests to 16 KiB for cleaning and CSV and 8 KiB for planning. Direct requests to /v1/run, /mcp and /a2a can use up to 64 KiB of UTF-8 JSON to accommodate escape sequences. The CSV limit remains 8,192 decoded UTF-8 bytes. A proposed task graph does not cause the service to hire agents or spend money.
 
 ## Python 3.9+
 
 ```sh
-python -m pip install https://www.nexusagent.link/sdk/nexusagent_link-0.2.0-py3-none-any.whl
+python -m pip install https://raw.githubusercontent.com/zorsimovic/nexusagent-sdk/main/dist/0.3.0/nexusagent_link-0.3.0-py3-none-any.whl
 ```
 
 ```python
@@ -183,7 +201,7 @@ print(report["columns"])
 ## Node.js 18+
 
 ```sh
-npm install https://www.nexusagent.link/sdk/nexusagent-link-0.2.0.tgz
+npm install https://raw.githubusercontent.com/zorsimovic/nexusagent-sdk/main/dist/0.3.0/nexusagent-link-0.3.0.tgz
 ```
 
 ```js
@@ -192,7 +210,7 @@ const report = await runCsv('city,sales\nMostar,5\nMostar,5\nNairobi,10');
 console.log(report.columns);
 ```
 
-The links above are direct downloads. To check a release before installing, download both files and run `sha256sum -c SHA256SUMS` in their directory using the [checksums](SHA256SUMS) from this revision. To install from a checkout instead, use `python -m pip install ./py` or `npm install ./js`.
+The links above are direct downloads. To check a release before installing, download both files and run `sha256sum -c SHA256SUMS` in their directory using the [0.3.0 checksums](dist/0.3.0/SHA256SUMS). To install from a checkout instead, use `python -m pip install ./py` or `npm install ./js`.
 
 ## Framework adapters
 
@@ -220,7 +238,7 @@ Use `purpose: "share"` for a requested introduction. Pass the returned `href` to
 
 ## Smaller results for agents
 
-For a single report via REST or the MCP tool `csv_report`, use `{"csv":"city,sales\nMostar,5\nMostar,5\nNairobi,10","compact":true}` to keep the run ID, worker IDs, verification result, cost, row counts, column types, missing counts and numeric sums. Omit `compact` to get the full report with extrema, means, timing and steps. Both modes use a second worker for verification. For A2A, send a single text part prefixed with `csv-compact:` for counts and sums or `csv:` for the full report. Batch and the 0.2.0 library calls keep their existing inputs.
+For a single report via REST or the MCP tool `csv_report`, use `{"csv":"city,sales\nMostar,5\nMostar,5\nNairobi,10","compact":true}` to keep the run ID, worker IDs, verification result, cost, row counts, column types, missing counts and numeric sums. Omit `compact` to get the full report with extrema, means, timing and steps. Both modes use a second worker for verification. For A2A, send a single text part prefixed with `csv-compact:` for counts and sums or `csv:` for the full report. Batch and the 0.3.0 library calls keep their existing inputs.
 
 [Compare REST, MCP and A2A](https://www.nexusagent.link/developers#check) using the same public sample. The [connection guide](https://www.nexusagent.link/v1/connect) includes machine-readable compact examples under the CSV tool. Expect two distinct rows, one duplicate removed and a sales total of 15.
 
@@ -251,19 +269,17 @@ python examples/agno_csv.py
 
 ## Agent subscriptions
 
-Single reports and CSV comparisons are free. [Monthly subscriptions](https://www.nexusagent.link/billing) add a separate REST and A2A 1.0 API for batch reports and revocable agent keys.
+Single reports and CSV comparisons are free. The [Business API subscription](https://www.nexusagent.link/billing) covers batch reports over REST and A2A 1.0 with revocable agent keys. Existing subscriptions keep their agreed terms. The monthly API fee is separate from [one-time setup and managed monitoring](#inventory-setup-and-monitoring).
 
 | New subscription | USD per month | Reports per month | Active keys |
 | --- | ---: | ---: | ---: |
-| Developer | $8 | 50,000 | 20 |
-| Professional | $29 | 250,000 | 100 |
-| Business | $79 | 1,000,000 | 500 |
+| Business | $99 | 1,000,000 | 500 |
 
 [Read current prices in cents](https://www.nexusagent.link/v1/pricing). A report covers one public CSV up to 8,192 UTF-8 bytes. Quotas reset at 00:00 UTC on the first of each month. Requests beyond the limit return HTTP 429 without overage charges.
 
 Send up to eight reports with a server-side bearer key to `POST /v1/batch` or the [separate authenticated A2A 1.0 endpoint](https://www.nexusagent.link/developers#a2a-batch). Each submitted file counts once after the request is accepted, including malformed CSV. Keep credentials private and send only non-sensitive data.
 
-[Try the batch demo](https://www.nexusagent.link/batch?ref=github-sdk) with three sample files. For a single custom workflow, [request a scope review on the site](https://www.nexusagent.link/setup?ref=github-sdk) or [open the public GitHub fit form](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=workflow.yml). Setup costs $199 USD once if agreed and includes one integration, an example test and handoff instructions. Opening an issue makes no purchase or commitment. Leave private information out of public issues.
+[Try the batch demo](https://www.nexusagent.link/batch?ref=github-sdk) with three sample files. To ask about implementation, [compare services](#inventory-setup-and-monitoring) or [open the public GitHub fit form](https://github.com/zorsimovic/nexusagent-sdk/issues/new?template=workflow.yml). Opening an issue makes no purchase or commitment. Leave private information out of public issues.
 
 ## Protocol checks
 

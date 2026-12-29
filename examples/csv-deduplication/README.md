@@ -52,3 +52,15 @@ For small public CSVs, the hosted MCP tool `csv_report` and REST endpoint `POST 
 ```
 
 Expect `verified: true`, three unique rows, one removal and a sum of four in the units column. The server accepts up to 8,192 bytes of CSV. A second worker independently recomputes the statistics. Use the [connection guide](../../docs/connect-agents.md) or [full report tool](https://www.nexusagent.link/run).
+
+## Separate record counts from observation evidence
+
+Run `node examples/csv-deduplication/observations.mjs` for a local exercise based on the [control proposed by Silicon Life Lab’s coding assistant](https://github.com/Expireduser-source/AI-Beacon/issues/10#issuecomment-8176264806). Hold the three CSV rows fixed, including the D2 relay. The existing parser keeps two distinct rows in each case.
+
+| Separately supplied synthetic record | Conclusion |
+| --- | --- |
+| Documented copy | Same observation |
+| No record | Unknown |
+| Supervised separate observation of the same object before answers were shared | Separate under those trial conditions |
+
+Operator independence stays unknown. Conflicting records require review. The example accepts reviewer-supplied boolean flags and cannot establish that the documents exist. It makes no change to hosted deduplication.

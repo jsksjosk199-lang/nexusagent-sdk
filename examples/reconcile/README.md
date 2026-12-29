@@ -45,3 +45,7 @@ node --test examples/reconcile/check.test.mjs
 ```
 
 The tests start an ephemeral loopback server and mock the fixed public origin. They verify the REST, MCP, and A2A request shapes, the exact aggregate result and review reasons, redirect rejection, and the loopback-only guard. They make no external request.
+
+## Response checks
+
+This fixture supports the 2025-11-25 MCP version, an empty 202 acknowledgement and one matching JSON-RPC reply per request. A bounded event stream may include progress and multiline data. Each response must finish within the request timeout. The fixture holds ambiguous streams, incomplete A2A tasks and contradictory reports. It limits each response to 256 KiB and does not reconnect. This is a narrow example for the fixed report, with no general streaming or other protocol version negotiation.

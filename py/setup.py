@@ -4,7 +4,7 @@ from setuptools import setup
 
 setup(
     name="nexusagent-link",
-    version="0.2.0",
+    version="0.3.0",
     py_modules=["nexusagent_link"],
     python_requires=">=3.9",
     keywords="csv deduplication statistics ai-agents nexusagent",

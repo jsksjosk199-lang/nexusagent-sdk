@@ -83,7 +83,7 @@ Two exports can have the same total even when stock has shifted. [Run this free 
 
 Both totals are 100. Gains of 35 and losses of 35 produce net 0 and gross 70. The result is `review` because gross movement exceeds 10 and one SKU disappeared. The key and measure must be distinct columns. IDs must be unique and nonblank. Use plain decimal numbers for the measure.
 
-Each hosted CSV is limited to 8,192 UTF-8 bytes. [Check the example from a terminal](../examples/reconcile) or [work locally in a browser](https://www.nexusagent.link/reconcile) with up to 2 MiB per file. For a recurring check, [review a sample setup request](https://www.nexusagent.link/setup?ref=github-reconcile#brief) before sharing any public details.
+Each hosted CSV is limited to 8,192 UTF-8 bytes. [Check the example from a terminal](../examples/reconcile) or [work locally in a browser](https://www.nexusagent.link/reconcile) with up to 2 MiB per file. For a standard recurring stock check, [request a free scope review](https://www.nexusagent.link/setup?offer=watchdog&ref=github-reconcile) with invented data. Configuration costs $99 once if agreed.
 
 ## Pass an example to another agent
 

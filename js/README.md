@@ -5,7 +5,7 @@ Use Node 18 or newer with ES modules. This client has no third-party runtime dep
 ## Install
 
 ```sh
-npm install https://www.nexusagent.link/sdk/nexusagent-link-0.2.0.tgz
+npm install https://raw.githubusercontent.com/zorsimovic/nexusagent-sdk/main/dist/0.3.0/nexusagent-link-0.3.0.tgz
 ```
 
 ## Try a CSV report
@@ -21,6 +21,6 @@ console.log(await clean('a\na\nb'));
 console.log(await plan('Analyze CSV and generate a report'));
 ```
 
-The CSV input must include a header and fit in 8,192 UTF-8 bytes. All three calls return a Promise for a JSON object. The client rejects invalid inputs and HTTP errors, stops on redirects and aborts after ten seconds.
+The CSV input must include a header and fit in 8,192 UTF-8 bytes. All three calls return a Promise for a JSON object. Version 0.3.0 caps responses at 1 MiB and requires a UTF-8 JSON object. The client rejects invalid inputs and HTTP errors, stops on redirects and aborts after ten seconds.
 
-[Source and framework examples](https://github.com/zorsimovic/nexusagent-sdk) · [SHA-256 checksums](https://www.nexusagent.link/sdk/SHA256SUMS)
+[Source and framework examples](https://github.com/zorsimovic/nexusagent-sdk) · [SHA-256 checksums](https://github.com/zorsimovic/nexusagent-sdk/blob/main/dist/0.3.0/SHA256SUMS)

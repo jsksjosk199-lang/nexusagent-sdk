@@ -32,4 +32,8 @@ Provide `SHOPIFY_STORE` (the shop’s bare `name.myshopify.com` domain) and `SHO
 - The query checks up to 25 candidates. If another page exists, it returns `too_many_matches` without guessing. A missing quantity returns `quantity_unknown`. On a tool error, do not infer availability.
 - The signed total can be negative and covers all locations. It cannot guarantee availability for a particular warehouse or checkout.
 
-[Discuss a custom integration](https://www.nexusagent.link/setup?ref=inventory-example) with an invented example and no private data.
+## Compare Shopify exports without store access
+
+If you already have two **All states** exports, [compare them locally for free](https://www.nexusagent.link/shopify-inventory?ref=inventory-example) by SKU and location using **On hand (current)**. This browser check works independently of the MCP adapter.
+
+[Compare setup and monitoring options](../../README.md#inventory-setup-and-monitoring) for recurring reports or [request a free scope review](https://www.nexusagent.link/setup?offer=custom&ref=inventory-example) for a $199 one-time custom integration. Use invented examples and keep store details private.
